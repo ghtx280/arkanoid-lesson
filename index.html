@@ -3,691 +3,894 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arkanoid за 2 уроки · борд для проєктора</title>
+<title>Місія «Arkanoid» · борд для уроків</title>
 <style>
-  :root{
-    --ink:#0f172a; --muted:#475569; --bg:#f8fafc; --card:#ffffff; --border:#e2e8f0;
-    --indigo:#4f46e5; --indigo-soft:#eef2ff; --sky:#0284c7; --sky-soft:#e0f2fe;
-    --emerald:#059669; --emerald-soft:#dcfce7; --rose:#e11d48; --rose-soft:#ffe4e6;
-    --amber:#d97706; --amber-soft:#fef3c7; --violet:#7c3aed; --violet-soft:#ede9fe;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;height:100%;background:#0f172a;font-family:Inter,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
-  #bar-wrap{position:fixed;top:0;left:0;right:0;height:5px;background:rgba(148,163,184,.25);z-index:20}
-  #bar{height:100%;width:0;background:linear-gradient(90deg,#4f46e5,#0ea5e9,#10b981);transition:width .2s ease}
-  .deck{height:100vh;position:relative;overflow:hidden}
-  .slide{position:absolute;inset:0;display:none;flex-direction:column;padding:2.4vh 3vw 2.6vh;background:var(--bg);overflow-y:auto;overflow-x:hidden}
-  .slide.active{display:flex}
-  .topbar{display:flex;justify-content:space-between;align-items:center;gap:1vw;color:var(--muted);font-size:clamp(11px,1.15vw,17px);font-weight:600;letter-spacing:.02em;text-transform:uppercase;margin-bottom:1.2vh;flex:0 0 auto}
-  .topbar .pill{background:#fff;border:1px solid var(--border);border-radius:999px;padding:.25em .8em;color:var(--indigo)}
-  h1{font-size:clamp(34px,5.2vw,86px);line-height:1.02;margin:0 0 1.6vh;letter-spacing:-.03em}
-  h2{font-size:clamp(25px,3.15vw,52px);line-height:1.08;margin:0 0 1.6vh;letter-spacing:-.02em}
-  h3{font-size:clamp(16px,1.55vw,26px);margin:0 0 .6vh;line-height:1.15}
-  p{margin:.35em 0;font-size:clamp(14px,1.45vw,24px);line-height:1.35;color:#334155}
-  .lead{font-size:clamp(16px,1.7vw,28px);color:#334155;max-width:60ch}
-  .muted{color:var(--muted)}
-  .small{font-size:clamp(12px,1.15vw,18px);line-height:1.3}
-  .body{flex:1 1 auto;min-height:0}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;align-items:start}
-  .grid2.tight{gap:1.1vw}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1vw;align-items:stretch}
-  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:.85vw}
-  .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:1.6vw;align-items:start}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:clamp(12px,1.25vw,22px);padding:clamp(12px,1.3vw,24px);box-shadow:0 8px 24px rgba(15,23,42,.06)}
-  .card h3{display:flex;align-items:center;gap:.45em;flex-wrap:wrap}
-  .badge{display:inline-flex;align-items:center;gap:.35em;font-size:clamp(11px,1.05vw,16px);font-weight:700;border-radius:999px;padding:.35em .8em;background:var(--indigo-soft);color:var(--indigo);white-space:nowrap}
-  .badge.green{background:var(--emerald-soft);color:#047857}
-  .badge.red{background:var(--rose-soft);color:#be123c}
-  .badge.amber{background:var(--amber-soft);color:#b45309}
-  .badge.sky{background:var(--sky-soft);color:#0369a1}
-  .badge.violet{background:var(--violet-soft);color:#6d28d9}
-  .code{background:#0f172a;color:#e2e8f0;border-radius:clamp(10px,1vw,18px);padding:clamp(10px,1.05vw,20px) clamp(12px,1.2vw,22px);font-family:"JetBrains Mono","Fira Code",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:clamp(12px,1.17vw,21px);line-height:1.45;white-space:pre;overflow-x:auto;tab-size:4;box-shadow:inset 0 0 0 1px rgba(148,163,184,.18)}
-  .code .c{color:#94a3b8}
-  .code .k{color:#c4b5fd}
-  .code .s{color:#86efac}
-  .code .n{color:#fbbf24}
-  .code.big{font-size:clamp(15px,1.75vw,32px);line-height:1.4}
-  .code-lite{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:.6em .8em;font-family:ui-monospace,Consolas,monospace;font-size:.92em;color:#0f172a}
-  code{font-family:"JetBrains Mono","Fira Code",ui-monospace,Consolas,monospace;font-size:.92em;background:#eef2ff;color:#3730a3;padding:.08em .35em;border-radius:6px}
-  .code code{background:none;color:inherit;padding:0}
-  .callout{border-left:6px solid var(--indigo);background:var(--indigo-soft);border-radius:0 14px 14px 0;padding:clamp(10px,1vw,18px) clamp(12px,1.3vw,22px);font-size:clamp(13px,1.32vw,22px);line-height:1.35}
-  .callout.green{border-color:var(--emerald);background:var(--emerald-soft)}
-  .callout.red{border-color:var(--rose);background:var(--rose-soft)}
-  .callout.amber{border-color:var(--amber);background:var(--amber-soft)}
-  .callout.sky{border-color:var(--sky);background:var(--sky-soft)}
-  .callout b{font-weight:800}
-  .checkpoint{display:flex;gap:.7em;align-items:flex-start;background:#ecfdf5;border:2px solid #6ee7b7;border-radius:16px;padding:clamp(10px,1vw,18px) clamp(12px,1.2vw,20px);font-size:clamp(13px,1.35vw,22px);line-height:1.35;color:#064e3b;font-weight:600}
-  .checkpoint .ico{font-size:1.35em;line-height:1}
-  .compare{display:grid;grid-template-columns:1fr 1fr;gap:.55vw;margin-top:.5vh}
-  .yes,.no{border-radius:10px;padding:.55em .7em;font-size:clamp(11px,1.08vw,18px);line-height:1.3}
-  .yes{background:var(--emerald-soft);color:#065f46;border:1px solid #86efac}
-  .no{background:var(--rose-soft);color:#9f1239;border:1px solid #fda4af}
-  .yes b,.no b{display:block;font-size:.82em;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.15em;opacity:.8}
-  .yes code,.no code{background:rgba(255,255,255,.55);color:inherit}
-  img{max-width:100%;height:auto;display:block}
-  .hero-img{width:min(36vw,640px);border-radius:clamp(14px,1.4vw,24px);border:1px solid var(--border);box-shadow:0 24px 60px rgba(15,23,42,.18);background:#fff}
-  .shot{border-radius:16px;border:1px solid var(--border);background:#fff;box-shadow:0 12px 30px rgba(15,23,42,.1)}
-  .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:2.2vw;align-items:center;flex:1;min-height:0}
-  .pill-row{display:flex;flex-wrap:wrap;gap:.6vw;margin-top:1.6vh}
-  .pill-row .badge{font-size:clamp(12px,1.15vw,19px);padding:.5em 1em;background:#fff;border:1px solid var(--border);color:#334155}
-  .pill-row .badge:first-child{background:var(--indigo);color:#fff;border-color:transparent}
-  .steps{display:flex;flex-direction:column;gap:.55vh}
-  .step{display:grid;grid-template-columns:auto 1fr auto;gap:.8vw;align-items:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:.55em .8em}
-  .step .num{width:2em;height:2em;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--indigo-soft);color:var(--indigo);font-size:clamp(12px,1.1vw,18px)}
-  .step .txt{font-size:clamp(13px,1.3vw,21px);font-weight:600;line-height:1.2}
-  .step .tag{font-size:clamp(10px,.95vw,14px);font-weight:700;color:var(--muted);white-space:nowrap}
-  .step.done{border-color:#86efac;background:#f0fdf4}
-  .step.done .num{background:#bbf7d0;color:#166534}
-  .big-number{font-size:clamp(30px,4vw,64px);font-weight:900;letter-spacing:-.03em;line-height:1;color:var(--indigo)}
-  .arch{position:relative;display:grid;grid-template-columns:1.15fr 1fr;gap:1.4vw;align-items:start}
-  .arch-box{background:#fff;border:2px solid #c7d2fe;border-radius:16px;padding:1em 1.1em}
-  .arch-box.sprite{border-color:#818cf8;background:#eef2ff}
-  .arch-box.player{border-color:#34d399;background:#ecfdf5}
-  .arch-box.ball{border-color:#38bdf8;background:#e0f2fe}
-  .arch-box.blocks{border-color:#fb923c;background:#fff7ed}
-  .arch-box.label{border-color:#a78bfa;background:#f5f3ff}
-  .arch-box.button{border-color:#f472b6;background:#fdf2f8}
-  .arch-box h3{margin:0 0 .3em;font-size:clamp(15px,1.5vw,26px)}
-  .arch-box p,.arch-box li{font-size:clamp(12px,1.15vw,19px);line-height:1.3;margin:.15em 0}
-  .arch-box ul{margin:.2em 0 0;padding-left:1.15em}
-  .arch-sub{display:grid;grid-template-columns:1fr 1fr;gap:1vw;margin-top:.8vw}
-  .loop{display:flex;align-items:stretch;gap:.5vw;flex-wrap:wrap;margin:1.2vh 0 1.6vh}
-  .loop .box{flex:1 1 12%;min-width:120px;background:#fff;border:2px solid var(--border);border-radius:14px;padding:.75em .7em;text-align:center}
-  .loop .box b{display:block;font-size:clamp(13px,1.25vw,21px);color:var(--ink);line-height:1.2}
-  .loop .box span{display:block;font-family:ui-monospace,Consolas,monospace;font-size:clamp(11px,1.02vw,16px);color:var(--indigo);margin-top:.25em}
-  .loop .box small{display:block;font-size:clamp(10px,.95vw,15px);color:var(--muted);margin-top:.25em;line-height:1.25}
-  .loop .arrow{align-self:center;font-size:clamp(18px,2vw,32px);color:#94a3b8;font-weight:800}
-  .arrows-diagram{display:grid;grid-template-columns:1fr 1fr;gap:.7vw}
-  .sign-card{border-radius:14px;padding:.7em .8em;border:2px solid var(--border);background:#fff}
-  .sign-card h4{margin:0 0 .25em;font-size:clamp(13px,1.3vw,21px)}
-  .sign-card p{font-size:clamp(11px,1.08vw,18px);margin:0;line-height:1.3}
-  .table{width:100%;border-collapse:separate;border-spacing:0 .35vw;font-size:clamp(12px,1.15vw,19px)}
-  .table td{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.5em .7em;vertical-align:top;line-height:1.3}
-  .table td:first-child{border-left:1px solid var(--border);border-radius:10px 0 0 10px;font-weight:700;width:37%}
-  .table td:last-child{border-right:1px solid var(--border);border-radius:0 10px 10px 0}
-  .state-machine{display:grid;grid-template-columns:repeat(4,1fr);gap:.8vw;align-items:stretch;margin:.8vh 0 1.4vh}
-  .state{border-radius:16px;padding:.8em .7em;text-align:center;border:2px solid var(--border);background:#fff}
-  .state b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:clamp(14px,1.45vw,25px);margin-bottom:.2em}
-  .state small{font-size:clamp(10px,.95vw,15px);color:var(--muted);line-height:1.2;display:block}
-  .state.menu{border-color:#f472b6;background:#fdf2f8}
-  .state.game{border-color:#38bdf8;background:#e0f2fe}
-  .state.victory{border-color:#34d399;background:#ecfdf5}
-  .state.gameover{border-color:#fb7185;background:#fff1f2}
-  .footer-note{margin-top:auto;padding-top:1vh;color:var(--muted);font-size:clamp(11px,1.05vw,17px)}
-  .nav{position:fixed;right:16px;bottom:14px;z-index:30;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.88);color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-family:Inter,system-ui,sans-serif;backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
-  .nav button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;min-width:32px;height:30px;cursor:pointer;font-size:16px;line-height:1;padding:0 10px}
-  .nav button:hover{background:rgba(255,255,255,.26)}
-  .nav #counter{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
-  .nav .hint{opacity:.65;font-size:11px;margin-left:4px}
-  @media (max-width:900px){
-    .hero,.cols,.grid2,.arch,.grid3{grid-template-columns:1fr}
-    .slide{padding:14px 16px 64px}
-    .nav .hint{display:none}
-  }
-  @media print{
-    html,body{height:auto;background:#fff}
-    #bar-wrap,.nav{display:none!important}
-    .deck{height:auto;position:static;overflow:visible}
-    .slide{display:flex!important;position:relative;inset:auto;height:100vh;page-break-after:always;overflow:hidden}
-  }
+:root{
+  --bg:#070b16; --ink:#f8fafc; --muted:#94a3b8; --yellow:#fde047; --cyan:#67e8f9;
+  --pink:#f472b6; --lime:#bef264; --orange:#fdba74; --violet:#c4b5fd;
+  --card:#ffffff; --card-ink:#0f172a; --line:rgba(148,163,184,.22);
+  --mono:"JetBrains Mono","Adwaita Mono","Fira Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--ink);font-family:Montserrat,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+#bar-wrap{position:fixed;top:0;left:0;right:0;height:5px;background:rgba(148,163,184,.15);z-index:60}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#fde047,#f472b6);transition:width .25s ease}
+.deck{height:100vh;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:clamp(12px,2vh,22px) clamp(18px,3vw,54px) clamp(58px,7vh,74px);overflow-y:auto;overflow-x:hidden;
+  background:
+    radial-gradient(900px 600px at 88% -8%, rgba(34,211,238,.16), transparent 55%),
+    radial-gradient(800px 600px at 2% 104%, rgba(168,85,247,.16), transparent 55%),
+    linear-gradient(155deg,#0b1226 0%,#080d1c 55%,#050812 100%);
+}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 42%, #000 10%, transparent 82%);
+  mask-image:radial-gradient(ellipse at 50% 42%, #000 10%, transparent 82%);}
+.slide.active{display:flex;animation:slideIn .24s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.topbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;margin-bottom:clamp(4px,.9vh,10px)}
+.brand{font-family:var(--mono);font-weight:700;letter-spacing:.08em;font-size:clamp(10px,.92vw,15px);color:var(--yellow);white-space:nowrap}
+.brand-sub{color:#7dd3fc;font-weight:500}
+.topright{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.stage-tag{font-family:var(--mono);font-size:clamp(9px,.86vw,13px);font-weight:600;color:#cbd5e1;background:rgba(15,23,42,.7);border:1px solid var(--line);border-radius:8px;padding:.35em .75em;white-space:nowrap;letter-spacing:.04em}
+.timer{font-family:var(--mono);font-size:clamp(12px,1.05vw,17px);font-weight:800;color:var(--yellow);background:rgba(253,224,71,.1);border:1.5px solid rgba(253,224,71,.45);border-radius:8px;padding:.22em .65em;white-space:nowrap;cursor:pointer;user-select:none;font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.timer:hover{background:rgba(253,224,71,.18)}
+.timer.paused{color:#94a3b8;border-color:rgba(148,163,184,.4);background:rgba(148,163,184,.1)}
+.timer.timeup{color:#fff;background:rgba(244,63,94,.85);border-color:#fb7185;animation:pulse .9s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.main{position:relative;z-index:2;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1220px;margin:0 auto;gap:clamp(8px,1.4vh,16px)}
+.kicker{font-family:var(--mono);font-size:clamp(10px,1vw,16px);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+h1{font-size:clamp(42px,6.4vw,104px);line-height:.96;margin:0;font-weight:900;letter-spacing:-.035em;color:#fff}
+h2{font-size:clamp(27px,3.85vw,62px);line-height:1.03;margin:0;font-weight:900;letter-spacing:-.025em;color:#fff}
+h3{font-size:clamp(17px,1.6vw,27px);line-height:1.15;margin:0 0 .25em;font-weight:800;color:var(--card-ink)}
+p{margin:0;font-size:clamp(15px,1.5vw,24px);line-height:1.32}
+.accent{color:var(--yellow)}
+.lead{font-size:clamp(18px,1.95vw,32px);color:#cbd5e1;font-weight:600;line-height:1.25}
+.task{font-size:clamp(16px,1.7vw,28px);color:#cbd5e1;font-weight:600;line-height:1.28;max-width:72ch}
+kbd{display:inline-block;background:#111a2e;color:#fff;border:1px solid #334155;border-bottom:3px solid #020617;border-radius:6px;padding:.02em .42em;font-family:var(--mono);font-size:.86em;font-weight:700;line-height:1.2;vertical-align:.05em}
+code.ic{font-family:var(--mono);font-size:.86em;background:rgba(103,232,249,.1);color:#a5f3fc;border:1px solid rgba(103,232,249,.22);border-radius:6px;padding:.05em .32em;white-space:nowrap}
+.checkline code.ic{background:rgba(134,239,172,.12);color:#bbf7d0;border-color:rgba(134,239,172,.25)}
+.infobit code.ic{background:rgba(255,255,255,.1);color:#e2e8f0;border-color:rgba(255,255,255,.18)}
+
+/* code */
+.codecard{background:#040711;border:1px solid rgba(103,232,249,.28);border-radius:clamp(12px,1.1vw,20px);box-shadow:0 22px 60px rgba(0,0,0,.45),0 0 0 5px rgba(103,232,249,.035);overflow:hidden;width:100%}
+.codetab{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(15,23,42,.9);border-bottom:1px solid rgba(103,232,249,.16);padding:.42em .95em;font-family:var(--mono);font-size:clamp(10px,.92vw,15px);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#7dd3fc}
+.codetab .where{color:#64748b;text-transform:none;letter-spacing:.01em;font-weight:500}
+pre{margin:0;padding:clamp(14px,1.6vw,26px) clamp(16px,1.9vw,32px);overflow-x:auto;font-family:var(--mono);font-weight:700;font-size:clamp(20px,2.4vw,41px);line-height:1.5;white-space:pre;tab-size:4;color:#e2e8f0}
+.codecard.small pre{font-size:clamp(17px,1.92vw,32px)}
+.codecard.hero pre{font-size:clamp(22px,2.85vw,49px)}
+.t-k{color:#f472b6}.t-b{color:#67e8f9}.t-f{color:#fde047}.t-s{color:#bef264}.t-n{color:#fdba74}.t-c{color:#94a3b8;font-style:italic;font-weight:500}.t-o{color:#f8fafc}
+
+/* bottom info cards */
+.bottom-row{display:flex;gap:clamp(8px,1vw,14px);flex-wrap:wrap;align-items:stretch}
+.checkline,.infobit{display:flex;align-items:center;gap:.7em;flex:1 1 300px;border-radius:12px;padding:.58em .85em;font-size:clamp(13px,1.35vw,22px);font-weight:600;line-height:1.28}
+.tag{font-family:var(--mono);font-size:.72em;font-weight:800;letter-spacing:.08em;padding:.28em .55em;border-radius:6px;white-space:nowrap;flex:0 0 auto}
+.checkline{background:rgba(34,197,94,.1);border:1px solid rgba(74,222,128,.35);color:#bbf7d0}
+.checkline .tag{background:#16a34a;color:#052e16}
+.infobit.analogy{background:rgba(139,92,246,.12);border:1px solid rgba(167,139,250,.32);color:#ddd6fe}
+.infobit.analogy .tag{background:#7c3aed;color:#fff}
+.infobit.warn{background:rgba(245,158,11,.1);border:1px solid rgba(251,191,36,.32);color:#fde68a}
+.infobit.warn .tag{background:#d97706;color:#1c1917}
+.infobit.success{background:rgba(34,197,94,.1);border:1px solid rgba(74,222,128,.32);color:#bbf7d0}
+.infobit.success .tag{background:#16a34a;color:#052e16}
+.big-line{margin-top:clamp(4px,.7vh,8px);background:rgba(15,23,42,.65);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:10px;padding:.62em .9em;font-size:clamp(13px,1.38vw,23px);line-height:1.35;color:#cbd5e1;font-weight:500}
+.big-line b{color:#fff}
+
+/* chips & buttons */
+.chips{display:flex;gap:.55vw;flex-wrap:wrap;margin-top:clamp(8px,1.5vh,18px)}
+.chip{display:inline-flex;align-items:center;gap:.35em;background:rgba(15,23,42,.7);border:1px solid var(--line);color:#cbd5e1;border-radius:8px;padding:.4em .85em;font-family:var(--mono);font-size:clamp(11px,1.08vw,18px);font-weight:600;white-space:nowrap}
+.btn-big{margin-top:clamp(12px,2vh,24px);align-self:flex-start;background:var(--yellow);color:#0f172a;border:0;border-radius:10px;padding:.7em 1.3em;font-family:var(--mono);font-size:clamp(15px,1.5vw,25px);font-weight:800;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px rgba(253,224,71,.5),0 8px 28px rgba(253,224,71,.25);transition:transform .12s ease,box-shadow .12s ease}
+.btn-big:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(253,224,71,.7),0 12px 34px rgba(253,224,71,.38)}
+
+/* title */
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:2vw;align-items:center}
+.hero-left{display:flex;flex-direction:column}
+.hero-right{display:flex;justify-content:center}
+.hero-game{width:min(34vw,520px);border-radius:16px;border:1px solid rgba(103,232,249,.35);box-shadow:0 28px 70px rgba(0,0,0,.6),0 0 50px rgba(34,211,238,.12);animation:floatGame 5s ease-in-out infinite}
+@keyframes floatGame{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+/* map */
+.map-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,.9vw,14px)}
+.map-card{display:flex;flex-direction:column;align-items:flex-start;gap:.18em;text-align:left;background:rgba(15,23,42,.78);color:#e2e8f0;border:1px solid var(--line);border-radius:12px;padding:clamp(9px,1vw,16px);cursor:pointer;font-family:inherit;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;position:relative;min-height:clamp(98px,14vh,150px);overflow:hidden}
+.map-card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cyan);opacity:.75}
+.map-card:nth-child(2)::after{background:var(--yellow)}.map-card:nth-child(3)::after{background:var(--pink)}.map-card:nth-child(4)::after{background:var(--orange)}.map-card:nth-child(5)::after{background:var(--lime)}.map-card:nth-child(6)::after{background:var(--violet)}.map-card:nth-child(7)::after{background:#f0abfc}
+.map-card:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 12px 30px rgba(0,0,0,.35),0 0 0 1px rgba(103,232,249,.4)}
+.map-num{font-family:var(--mono);font-size:clamp(11px,1vw,16px);font-weight:700;color:var(--cyan);letter-spacing:.08em}
+.map-name{font-size:clamp(15px,1.45vw,24px);font-weight:900;line-height:1.08;color:#fff;letter-spacing:-.01em}
+.map-goal{font-size:clamp(10px,.95vw,15px);font-weight:500;line-height:1.22;color:#94a3b8}
+.map-count{margin-top:auto;font-family:var(--mono);font-size:clamp(9px,.85vw,13px);font-weight:600;color:#fde047}
+.map-note{margin-top:clamp(6px,1vh,12px);text-align:center;font-size:clamp(12px,1.15vw,19px);color:#94a3b8;font-weight:500}
+.map-note b{color:var(--yellow)}
+
+/* heroes */
+.heroes-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1vw,16px)}
+.hero-card{background:#fff;color:var(--card-ink);border-radius:14px;padding:clamp(10px,1.1vw,18px);text-align:center;box-shadow:0 14px 38px rgba(0,0,0,.35);border-top:3px solid #22d3ee}
+.hero-card:nth-child(2){border-top-color:#fde047}.hero-card:nth-child(3){border-top-color:#fb923c}.hero-card:nth-child(4){border-top-color:#c084fc}
+.hero-card h3{margin:.05em 0 .2em;font-size:clamp(16px,1.5vw,26px)}
+.hero-card p{font-size:clamp(12px,1.1vw,18px);color:#475569;font-weight:600;line-height:1.25}
+.hero-art{height:clamp(68px,10.5vh,112px);display:flex;align-items:center;justify-content:center;gap:.25em}
+.hero-art img{max-height:100%;max-width:100%;width:auto;height:auto;image-rendering:pixelated}
+.hero-art .tiny-ball{height:44%;width:auto;image-rendering:auto}
+.blocks-art img{height:25%;width:auto;position:relative}
+.score-art{font-family:var(--mono);font-size:clamp(26px,2.8vw,48px);font-weight:800;color:#4f46e5;letter-spacing:.04em}
+.hero-code{font-family:var(--mono);font-size:clamp(9px,.86vw,13px);font-weight:700;letter-spacing:.12em;color:#64748b}
+
+/* class/object */
+.two-cards{display:grid;grid-template-columns:1fr auto 1fr;gap:1.4vw;align-items:stretch}
+.obj-card{border-radius:16px;padding:clamp(12px,1.4vw,22px);color:var(--card-ink);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.15em;box-shadow:0 16px 44px rgba(0,0,0,.35)}
+.obj-card.blueprint{background:#e0f2fe;border:2px dashed #0284c7}
+.obj-card.solid{background:#dcfce7;border:2px solid #16a34a}
+.obj-label{font-family:var(--mono);font-size:clamp(10px,.98vw,16px);font-weight:700;letter-spacing:.12em;color:#475569}
+.obj-code{font-family:var(--mono);font-weight:800;font-size:clamp(25px,3.1vw,52px);line-height:1.1;color:#0f172a}
+.obj-desc{font-size:clamp(12px,1.22vw,20px);font-weight:600;color:#334155;line-height:1.25}
+.obj-art{margin-top:.35em;height:clamp(26px,4vh,48px);display:flex;align-items:center;justify-content:center}
+.obj-art img{max-height:100%;width:auto}
+.arrow-big{align-self:center;font-size:clamp(26px,4vw,64px);color:var(--cyan)}
+
+/* sprite */
+.sprite-tree{display:flex;flex-direction:column;align-items:center;gap:clamp(2px,.6vh,8px)}
+.sprite-main{background:rgba(139,92,246,.13);color:#ede9fe;border:1px solid rgba(167,139,250,.5);border-radius:16px;padding:clamp(10px,1.2vw,20px) clamp(16px,2vw,32px);text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.3);max-width:1020px;width:100%}
+.sprite-title{font-family:var(--mono);font-size:clamp(22px,2.4vw,40px);font-weight:800;margin-bottom:.35em;color:#fff;letter-spacing:.02em}
+.sprite-chips{display:flex;gap:.65vw;flex-wrap:wrap;justify-content:center}
+.sprite-chip{background:rgba(15,23,42,.8);border:1px solid rgba(167,139,250,.4);border-radius:8px;padding:.35em .85em;font-size:clamp(12px,1.25vw,21px);font-weight:600;white-space:nowrap;color:#ddd6fe}
+.sprite-arrows{font-size:clamp(18px,2vw,32px);color:var(--cyan);line-height:1}
+.sprite-kids{display:flex;gap:clamp(8px,1.1vw,16px);flex-wrap:wrap;justify-content:center}
+.kid-card{background:#fff;color:var(--card-ink);border-radius:10px;padding:.5em 1.05em;font-family:var(--mono);font-size:clamp(14px,1.5vw,25px);font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+
+/* split visuals */
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(12px,1.8vw,28px);align-items:center}
+.visual-card{background:#fff;border-radius:14px;padding:clamp(8px,.9vw,14px);box-shadow:0 18px 48px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+.visual-card img{max-width:100%;height:auto;max-height:52vh;border-radius:8px;object-fit:contain}
+.visual-card.wide{width:100%}
+.visual-card.wide img{max-height:44vh}
+.coord-list{display:flex;flex-direction:column;gap:clamp(8px,1.1vh,14px)}
+.coord-row{display:flex;align-items:center;gap:.8em;background:rgba(15,23,42,.75);border:1px solid var(--line);border-radius:10px;padding:.6em .85em;font-size:clamp(14px,1.45vw,25px);font-weight:600;line-height:1.25;color:#e2e8f0}
+.coord-row.blue{border-color:rgba(96,165,250,.5)}.coord-row.red{border-color:rgba(248,113,113,.5)}
+.coord-key{font-family:var(--mono);font-size:.85em;font-weight:800;color:#0f172a;background:var(--cyan);border-radius:6px;padding:.18em .45em;min-width:2em;text-align:center;flex:0 0 auto}
+.coord-row.blue .coord-key{background:#60a5fa;color:#0b1a3a}.coord-row.red .coord-key{background:#f87171;color:#3b0a0a}
+
+/* loop */
+.loop-row{display:flex;align-items:stretch;justify-content:center;gap:.4vw}
+.loop-step{flex:1 1 0;min-width:0;background:rgba(15,23,42,.8);border:1px solid var(--line);border-radius:12px;padding:clamp(8px,1.1vh,14px) .4vw;text-align:center}
+.loop-num{font-family:var(--mono);font-size:clamp(10px,.95vw,15px);color:var(--cyan);font-weight:700}
+.loop-step b{display:block;font-size:clamp(12px,1.25vw,21px);font-weight:800;line-height:1.15;margin-top:.15em;color:#fff}
+.loop-step span:last-child{display:block;font-family:var(--mono);font-size:clamp(10px,.98vw,16px);color:#fde047;font-weight:600;margin-top:.18em}
+.loop-arrow{align-self:center;font-size:clamp(16px,1.9vw,32px);color:var(--cyan);font-weight:800}
+.loop-repeat{text-align:center;font-size:clamp(14px,1.55vw,26px);font-weight:500;color:#cbd5e1;background:rgba(15,23,42,.7);border:1px solid var(--line);border-radius:10px;padding:.55em .9em;line-height:1.35}
+.loop-repeat b{font-family:var(--mono);color:var(--yellow);font-weight:700}
+
+/* cover */
+.cover-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:2vw;align-items:center}
+.world-badge{display:inline-block;font-family:var(--mono);background:rgba(253,224,71,.12);color:var(--yellow);border:1px solid rgba(253,224,71,.5);font-weight:800;letter-spacing:.14em;font-size:clamp(11px,1.08vw,18px);border-radius:8px;padding:.35em .85em;margin-bottom:.55em}
+.cover-title{font-size:clamp(42px,6.2vw,100px);letter-spacing:-.03em;text-transform:uppercase}
+.cover-goal{font-size:clamp(17px,1.85vw,31px);color:#cbd5e1;font-weight:500;line-height:1.3;margin-top:.35em;max-width:22ch}
+.cover-hint{margin-top:clamp(10px,1.6vh,20px);font-family:var(--mono);font-size:clamp(12px,1.1vw,18px);color:#64748b;font-weight:600}
+.cover-visual{display:flex;align-items:center;justify-content:center;min-height:36vh}
+.platform-parade{display:flex;align-items:center;gap:.8vw;flex-wrap:wrap;justify-content:center}
+.platform-parade img{height:clamp(34px,5.6vw,68px);width:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));image-rendering:pixelated}
+.move-arrow{font-family:var(--mono);font-size:clamp(24px,3.6vw,52px);color:var(--yellow);font-weight:800}
+.platform-row3{display:flex;gap:.8vw;justify-content:center;align-items:center;margin-top:1.2vh;font-family:var(--mono);font-size:clamp(10px,.95vw,15px);color:#64748b;letter-spacing:.1em}
+.platform-row3 img{height:clamp(18px,2.8vw,36px);width:auto;image-rendering:pixelated;margin:0 1.2vw}
+.gif-frame{background:#fff;padding:8px;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.gif-frame img{width:min(29vw,360px);height:auto;border-radius:10px;display:block}
+.game-crop{background:#fff;padding:8px;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.game-crop img{width:min(27vw,340px);height:auto;border-radius:10px;display:block}
+.mini-grid{display:grid;grid-template-columns:repeat(5,auto);gap:6px;background:rgba(15,23,42,.8);padding:16px;border-radius:16px;border:1px solid var(--line)}
+.mini-grid img{width:clamp(40px,4.4vw,74px);height:auto;image-rendering:pixelated}
+.winlose-art{display:flex;gap:1.2vw;align-items:center;justify-content:center}
+.wl{font-family:var(--mono);font-weight:800;font-size:clamp(26px,4.4vw,72px);letter-spacing:.08em;padding:.45em .7em;border-radius:14px;border:2px solid;animation:floatGame 4s ease-in-out infinite}
+.wl.win{color:#86efac;border-color:rgba(134,239,172,.55);background:rgba(34,197,94,.1);box-shadow:0 0 40px rgba(34,197,94,.15)}
+.wl.lose{color:#fda4af;border-color:rgba(253,164,175,.55);background:rgba(244,63,94,.1);animation-delay:.7s;box-shadow:0 0 40px rgba(244,63,94,.15)}
+.screen-row{display:flex;align-items:center;gap:.8vw;font-family:var(--mono);font-size:clamp(20px,2.6vw,44px);flex-wrap:wrap;justify-content:center;color:var(--cyan)}
+.screen-chip{background:rgba(15,23,42,.8);border:1px solid rgba(103,232,249,.4);color:#e2e8f0;border-radius:12px;padding:.5em .8em;font-weight:800;font-size:clamp(16px,1.8vw,31px);white-space:nowrap}
+.bonus-grid{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.bonus-grid span{font-family:var(--mono);font-weight:800;font-size:clamp(20px,2.6vw,44px);letter-spacing:.06em;color:#e2e8f0;background:rgba(15,23,42,.8);border:1px solid var(--line);border-radius:12px;padding:.55em 1em;text-align:center;animation:floatGame 4s ease-in-out infinite}
+.bonus-grid span:nth-child(2){color:var(--yellow);animation-delay:.5s}.bonus-grid span:nth-child(3){color:#fda4af;animation-delay:1s}.bonus-grid span:nth-child(4){color:#86efac;animation-delay:1.5s}
+
+/* quiz */
+.quiz-slide .main{text-align:center;align-items:center}
+.quiz-slide .kicker,.quiz-slide h2,.quiz-slide .task{text-align:center}
+.quiz-slide .codecard{max-width:1040px}
+.quiz-options{display:flex;gap:clamp(8px,1.1vw,16px);justify-content:center;flex-wrap:wrap;width:100%}
+.qopt{border:1px solid var(--line);background:rgba(15,23,42,.82);color:#f1f5f9;border-radius:12px;padding:.62em 1em;font-family:inherit;font-size:clamp(15px,1.65vw,27px);font-weight:800;cursor:pointer;transition:transform .1s ease,border-color .1s ease,background .1s ease;min-width:min(290px,38vw);display:flex;align-items:center;gap:.65em;text-align:left}
+.qopt:hover{transform:translateY(-2px);border-color:var(--cyan);background:rgba(15,23,42,1)}
+.opt-key{font-family:var(--mono);font-size:.8em;font-weight:800;background:rgba(103,232,249,.15);border:1px solid rgba(103,232,249,.4);color:var(--cyan);border-radius:6px;padding:.15em .5em}
+.qopt.correct{background:rgba(34,197,94,.2);border-color:#4ade80;color:#dcfce7}
+.qopt.correct .opt-key{background:#4ade80;color:#052e16;border-color:#4ade80}
+.qopt.wrong{background:rgba(244,63,94,.18);border-color:#fb7185;color:#ffe4e6;animation:shake .3s}
+.qopt:disabled{opacity:.45;cursor:default}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.qfeedback{font-family:var(--mono);font-size:clamp(13px,1.35vw,23px);font-weight:600;color:#64748b;min-height:1.4em}
+.qfeedback.good{color:#86efac}.qfeedback.bad{color:#fda4af}
+
+/* reward */
+.reward .main{justify-content:center;align-items:center}
+.reward-wrap{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,46px);flex-wrap:wrap;max-width:1120px}
+.reward-mark{font-family:var(--mono);font-size:clamp(42px,6.6vw,104px);font-weight:800;color:var(--yellow);border:2px solid rgba(253,224,71,.5);background:rgba(253,224,71,.08);border-radius:18px;padding:.25em .5em;white-space:nowrap;text-shadow:0 0 28px rgba(253,224,71,.35);animation:popIn .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.reward-text{text-align:left;max-width:760px}
+.reward-title{font-size:clamp(30px,4vw,66px);color:#fff}
+.learned-list{display:flex;flex-direction:column;gap:.45em;margin-top:clamp(8px,1.2vh,14px)}
+.learned-item{display:flex;align-items:center;gap:.65em;background:rgba(15,23,42,.75);border:1px solid var(--line);border-radius:10px;padding:.5em .85em;font-size:clamp(14px,1.48vw,25px);font-weight:600;line-height:1.25;color:#e2e8f0}
+.tick{font-family:var(--mono);color:#4ade80;font-weight:800}
+.next-tease{margin-top:clamp(10px,1.4vh,18px);font-family:var(--mono);font-size:clamp(13px,1.35vw,23px);font-weight:700;color:var(--cyan);letter-spacing:.04em}
+
+/* flow */
+.flow-row{display:flex;align-items:stretch;justify-content:center;gap:.5vw}
+.flow-card{flex:1 1 0;min-width:0;background:rgba(15,23,42,.8);border:1px solid var(--line);border-radius:12px;padding:clamp(8px,1vw,16px) .5vw;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.25em}
+.flow-num{font-family:var(--mono);font-size:clamp(10px,.95vw,15px);color:var(--cyan);font-weight:700}
+.flow-card b{font-size:clamp(13px,1.4vw,23px);font-weight:800;color:#fff}
+.flow-card span:last-child{font-size:clamp(10px,.95vw,16px);color:#94a3b8;font-weight:500;line-height:1.2}
+.flow-arrow{align-self:center;font-size:clamp(18px,2.1vw,34px);color:var(--cyan);font-weight:800}
+
+/* duo */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.3vw,22px)}
+.duo-card{background:rgba(15,23,42,.78);border:1px solid var(--line);border-radius:14px;padding:clamp(10px,1.2vw,20px);display:flex;flex-direction:column;gap:.45em}
+.duo-title{font-family:var(--mono);font-weight:800;font-size:clamp(15px,1.65vw,28px);color:var(--yellow);letter-spacing:.06em}
+.duo-title span{font-family:Montserrat,system-ui,sans-serif;font-size:.68em;color:#cbd5e1;font-weight:600;letter-spacing:0;margin-left:.5em}
+.duo-card p{color:#94a3b8;font-size:clamp(12px,1.2vw,20px);font-weight:500;line-height:1.25}
+.duo-card .codecard{box-shadow:none}
+.duo-card pre{padding:clamp(8px,.9vw,14px) clamp(10px,1.1vw,18px)}
+
+/* finish/reflection/home/end */
+.checks{display:flex;flex-direction:column;gap:clamp(5px,.8vh,9px)}
+.check-pill{background:rgba(34,197,94,.1);color:#dcfce7;border:1px solid rgba(74,222,128,.35);border-radius:10px;padding:.5em .85em;font-size:clamp(14px,1.42vw,24px);font-weight:600;line-height:1.2}
+.check-pill::before{content:"✓";font-family:var(--mono);color:#4ade80;font-weight:800;margin-right:.55em}
+.check-pill.bonus{background:rgba(253,224,71,.08);color:#fef3c7;border-color:rgba(253,224,71,.35)}
+.check-pill.bonus::before{content:"★";color:var(--yellow)}
+.reflect-grid,.home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.2vw,20px)}
+.reflect-card,.home-card{background:rgba(15,23,42,.8);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.7vw,26px);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.reflect-card h3,.home-card h3{margin-top:.25em;font-size:clamp(16px,1.6vw,27px);color:#fff}
+.home-card p{font-size:clamp(12px,1.2vw,20px);color:#94a3b8;font-weight:500;line-height:1.3;margin-top:.25em}
+.reflect-num,.home-num{font-family:var(--mono);font-size:clamp(26px,3.2vw,52px);font-weight:800;color:var(--yellow);line-height:1}
+.end-slide .main{align-items:center;text-align:center}
+.end-wrap{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.3vh,16px)}
+.end-title{font-size:clamp(40px,6vw,100px);text-align:center}
+.end-stats{display:flex;gap:.5vw;flex-wrap:wrap;justify-content:center}
+
+/* toast / confetti */
+#toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-130%);z-index:80;background:var(--yellow);color:#0f172a;font-family:var(--mono);font-weight:800;font-size:clamp(13px,1.25vw,21px);padding:.55em 1.1em;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.4);transition:transform .25s ease;pointer-events:none;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.confetti span{position:absolute;top:-20px;width:8px;height:16px;border-radius:2px;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(108vh) rotate(720deg);opacity:.9}}
+
+/* nav */
+.nav{position:fixed;right:14px;bottom:12px;z-index:90;display:flex;align-items:center;gap:6px;background:rgba(8,12,26,.92);border:1px solid var(--line);border-radius:12px;padding:6px 9px;font-family:var(--mono);font-size:12px;font-weight:600;color:#e2e8f0;backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.nav button{border:0;background:rgba(255,255,255,.08);color:#fff;border-radius:8px;min-width:30px;height:28px;cursor:pointer;font-size:15px;line-height:1;padding:0 8px;font-family:inherit}
+.nav button:hover{background:rgba(103,232,249,.18);color:var(--cyan)}
+#mapbtn{font-size:11px;font-weight:700;letter-spacing:.06em;padding:0 10px}
+#counter{min-width:64px;text-align:center;font-weight:700;color:#cbd5e1}
+#stars{background:rgba(253,224,71,.12);color:var(--yellow);border:1px solid rgba(253,224,71,.35);border-radius:8px;padding:4px 9px;font-weight:800;white-space:nowrap}
+.nav .hint{opacity:.55;font-size:10px;margin-left:2px}
+@media (max-width:1000px){
+  .hero-grid,.cover-wrap,.split{grid-template-columns:1fr}
+  .map-grid{grid-template-columns:repeat(2,1fr)}
+  .heroes-grid{grid-template-columns:repeat(2,1fr)}
+  .loop-row{flex-wrap:wrap}
+  .loop-arrow{display:none}
+  .reflect-grid,.home-grid{grid-template-columns:1fr}
+  .nav .hint{display:none}
+}
+@media print{
+  html,body{height:auto;background:#fff;overflow:visible}
+  #bar-wrap,.nav,#toast,.confetti{display:none!important}
+  .deck{height:auto;position:static;overflow:visible}
+  .slide{display:flex!important;position:relative;inset:auto;height:100vh;page-break-after:always;overflow:hidden}
+}
+
+.plat-row{display:flex;gap:clamp(14px,2vw,34px);align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.plat-item{display:flex;flex-direction:column;align-items:center;gap:.55em}
+.plat-item img{height:clamp(36px,5.8vw,70px);width:auto;image-rendering:pixelated;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.plat-label{font-family:var(--mono);font-size:clamp(10px,1vw,16px);color:#94a3b8;font-weight:700;letter-spacing:.06em}
 </style>
 </head>
 <body>
 <div id="bar-wrap"><div id="bar"></div></div>
 <div class="deck">
-
-  <!-- 1 -->
-  <section class="slide active">
-    <div class="topbar"><span><span class="pill">Python Start · М6У5–М6У6</span></span><span>2 уроки підряд · офлайн</span></div>
-    <div class="hero">
-      <div>
-        <h1>Arkanoid<br>за 2 уроки</h1>
-        <p class="lead">Один марафон: від порожнього вікна — до гри з платформою, м'ячем, блоками, рахунком, перемогою й меню.</p>
-        <div class="pill-row">
-          <span class="badge">Урок 1 → MVP</span>
-          <span class="badge">Урок 2 → перемога / поразка + меню</span>
-          <span class="badge">Бонус → підкрутка · життя · міцність</span>
-        </div>
-        <p class="small muted" style="margin-top:2.2vh">Мінімум — у кожного. Хто зробив чекпойнт — показує вчителю й іде далі.<br>Керування: ← → або клік · F — повний екран</p>
+<section class="slide title-slide" id="start"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СТАРТ</span></div></div><div class="main">
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="kicker">// PYTHON START · М6У5–М6У6</div>
+      <h1>МІСІЯ<br><span class="accent">ARKANOID</span></h1>
+      <p class="lead">7 світів · 38 мікрорівнів · <b>1 власна гра</b></p>
+      <div class="chips">
+        <span class="chip">60 сек на рівень</span>
+        <span class="chip">Python + Pygame</span>
+        <span class="chip">Результат — твоя гра</span>
       </div>
-      <div style="display:flex;justify-content:center"><img src="img/game.png" class="hero-img" alt="Екран гри Arkanoid"></div>
+      <button class="btn-big" type="button" data-goto="map">ПОЧАТИ МІСІЮ →</button>
     </div>
-  </section>
-
-  <!-- 2 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">План</span><span>7 спринтів · 180 хвилин</span></div>
-    <h2>План марафону</h2>
-    <div class="grid2" style="gap:1.2vw">
-      <div class="card">
-        <h3>🟦 Урок 1 <span class="badge sky">12:00–13:30</span></h3>
-        <div class="steps">
-          <div class="step"><span class="num">0</span><span class="txt">Картинки + шаблон + запуск</span><span class="tag">8 хв</span></div>
-          <div class="step"><span class="num">1</span><span class="txt">Платформа — клас <code>Player</code></span><span class="tag">17 хв</span></div>
-          <div class="step"><span class="num">2</span><span class="txt">М'яч і стіни — клас <code>Ball</code></span><span class="tag">15 хв</span></div>
-          <div class="step"><span class="num">3</span><span class="txt">Відбиття від платформи</span><span class="tag">9 хв</span></div>
-          <div class="step done"><span class="num">4</span><span class="txt">Блоки 3×5 + рахунок <b>← MVP</b></span><span class="tag">15 хв</span></div>
-        </div>
-      </div>
-      <div class="card">
-        <h3>🟩 Урок 2 <span class="badge green">13:30–15:00</span></h3>
-        <div class="steps">
-          <div class="step"><span class="num">5</span><span class="txt">Перемога і поразка</span><span class="tag">15 хв</span></div>
-          <div class="step"><span class="num">6</span><span class="txt">Меню, екрани, рестарт</span><span class="tag">22 хв</span></div>
-          <div class="step"><span class="num">7</span><span class="txt">Полірування й бонуси</span><span class="tag">12 хв</span></div>
-          <div class="step"><span class="num">★</span><span class="txt">Демо-шоу + рефлексія + ДЗ</span><span class="tag">18 хв</span></div>
-        </div>
-      </div>
+    <div class="hero-right"><img src="img/game.png" class="hero-game" alt="Гра Arkanoid"></div>
+  </div></div></section>
+<section class="slide map-slide" id="map"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">КАРТА</span></div></div><div class="main">
+  <div class="kicker">// КАРТА МІСІЇ</div>
+  <h2>7 світів — 7 частин гри</h2>
+  <div class="map-grid"><button class="map-card" type="button" data-goto="w1">
+  <span class="map-num">01</span>
+  <span class="map-name">РАКЕТКА</span><span class="map-goal">Рух стрілками ← →</span><span class="map-count">7 мікрорівнів</span>
+</button><button class="map-card" type="button" data-goto="w2">
+  <span class="map-num">02</span>
+  <span class="map-name">М'ЯЧ</span><span class="map-goal">Політ і відбиття від стін</span><span class="map-count">9 мікрорівнів</span>
+</button><button class="map-card" type="button" data-goto="w3">
+  <span class="map-num">03</span>
+  <span class="map-name">ВІДБИТТЯ</span><span class="map-goal">Ракетка ловить м'яч</span><span class="map-count">2 мікрорівні</span>
+</button><button class="map-card" type="button" data-goto="w4">
+  <span class="map-num">04</span>
+  <span class="map-name">БЛОКИ</span><span class="map-goal">15 блоків · рахунок</span><span class="map-count">9 мікрорівнів</span>
+</button><button class="map-card" type="button" data-goto="w5">
+  <span class="map-num">05</span>
+  <span class="map-name">ФІНАЛ ГРИ</span><span class="map-goal">Перемога і поразка</span><span class="map-count">2 мікрорівні</span>
+</button><button class="map-card" type="button" data-goto="w6">
+  <span class="map-num">06</span>
+  <span class="map-name">МЕНЮ</span><span class="map-goal">Екрани й рестарт</span><span class="map-count">7 мікрорівнів</span>
+</button><button class="map-card" type="button" data-goto="w7">
+  <span class="map-num">07</span>
+  <span class="map-name">БОНУСИ</span><span class="map-goal">Підкрутка · життя · HP</span><span class="map-count">2 мікрорівні</span>
+</button></div>
+  <div class="map-note">Один мікрорівень ≈ <b>1 хвилина</b>. Пройшов → <b>+1 ★</b>. Довго не затримуйся.</div></div></section>
+<section class="slide visual-slide" id="heroes"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СКЛАД ГРИ</span></div></div><div class="main">
+  <div class="kicker">// СКЛАД ГРИ</div>
+  <h2>Що є в грі</h2>
+  <div class="heroes-grid">
+    <div class="hero-card"><div class="hero-art"><img src="img/platform2.png" alt="Ракетка"></div><div class="hero-code">PLAYER</div><h3>Ракетка</h3><p>Керуєш стрілками <kbd>←</kbd> <kbd>→</kbd></p></div>
+    <div class="hero-card"><div class="hero-art"><img src="img/ball.png" class="tiny-ball" alt="М'яч"></div><div class="hero-code">BALL</div><h3>М'яч</h3><p>Літає й відбивається від стін, ракетки, блоків</p></div>
+    <div class="hero-card"><div class="hero-art blocks-art"><img src="img/block1.png" alt=""><img src="img/block2.png" alt=""><img src="img/block3.png" alt=""></div><div class="hero-code">BLOCKS</div><h3>Блоки</h3><p>15 штук: 3 ряди × 5. Зникають від удару</p></div>
+    <div class="hero-card"><div class="hero-art score-art">000</div><div class="hero-code">SCORE</div><h3>Рахунок</h3><p>+100 за кожен збитий блок</p></div>
+  </div>
+  <div class="big-line"><b>Ціль:</b> збити всі блоки й не пропустити м'яч.</div></div></section>
+<section class="slide visual-slide" id="class-object"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ІДЕЯ 01</span></div></div><div class="main">
+  <div class="kicker">// ІДЕЯ 01 · КЛАС І ОБ'ЄКТ</div>
+  <h2>Клас — це креслення</h2>
+  <div class="two-cards">
+    <div class="obj-card blueprint"><div class="obj-label">CLASS</div><div class="obj-code">Player</div><div class="obj-desc">Опис: якою має бути ракетка</div><div class="obj-art"><img src="img/platform1.png" alt=""></div></div>
+    <div class="arrow-big">→</div>
+    <div class="obj-card solid"><div class="obj-label">OBJECT</div><div class="obj-code">player</div><div class="obj-desc">Конкретна ракетка на екрані</div><div class="obj-art"><img src="img/platform2.png" alt=""></div></div>
+  </div>
+  <div class="big-line"><b>Як це уявити:</b> клас — креслення, об'єкт — річ, зроблена за кресленням.</div></div></section>
+<section class="slide visual-slide" id="sprite"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ІДЕЯ 02</span></div></div><div class="main">
+  <div class="kicker">// ІДЕЯ 02 · БАЗОВИЙ КЛАС</div>
+  <h2>Sprite — спільна база</h2>
+  <div class="sprite-tree">
+    <div class="sprite-main">
+      <div class="sprite-title">Sprite</div>
+      <div class="sprite-chips"><span class="sprite-chip"><b>image</b> — картинка</span><span class="sprite-chip"><b>rect</b> — рамка</span><span class="sprite-chip"><b>draw()</b> — малює себе</span></div>
     </div>
-    <div class="callout green" style="margin-top:1.4vh"><b>Мінімум:</b> платформа + м'яч + блоки + рахунок &nbsp;·&nbsp; <b>Норма:</b> + перемога/поразка + меню + рестарт &nbsp;·&nbsp; <b>Виклик:</b> + підкрутка, життя, міцність блоків</div>
-  </section>
-
-  <!-- 3 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Карта гри</span><span>З чого складається Arkanoid?</span></div>
-    <h2>З чого складається гра?</h2>
-    <div class="cols" style="grid-template-columns:1.15fr .85fr">
-      <div class="grid2 tight">
-        <div class="card"><h3>🕹️ Player</h3><p>Платформа внизу екрана. Їздить стрілками ← →. Три картинки: стоїть / вправо / вліво.</p><p class="small muted">100×20 · швидкість 8 px/кадр</p></div>
-        <div class="card"><h3>⚽ Ball</h3><p>Літає по діагоналі, відбивається від стін, платформи й блоків.</p><p class="small muted">25×25 · швидкість 4 px/кадр</p></div>
-        <div class="card"><h3>🧱 Blocks</h3><p>15 блоків: 3 ряди × 5 стовпців. Зникають від удару, за кожен +100.</p><p class="small muted">60×30 · крок 80 по X, 40 по Y</p></div>
-        <div class="card"><h3>🔢 Score і меню</h3><p><code>TextLabel</code> показує рахунок. <code>Button</code> + <code>menu()/victory()/gameover()</code> — екрани гри.</p><p class="small muted">Екран 500×500 · 50 FPS</p></div>
-      </div>
-      <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1vw">
-        <img src="img/sprites.png" class="shot" alt="Спрайти гри">
-        <p class="small muted" style="text-align:center;margin:0">Реальні картинки гри: <code>Ball.png</code>, <code>Block1–3.png</code>, <code>Platform1–3.png</code>, <code>background.png</code></p>
-      </div>
+    <div class="sprite-arrows">↓</div>
+    <div class="sprite-kids"><div class="kid-card">Player</div><div class="kid-card">Ball</div><div class="kid-card">Block</div></div>
+  </div>
+  <div class="big-line"><b>Як це уявити:</b> одна базова деталь, з якої збираються всі об'єкти гри.</div></div></section>
+<section class="slide visual-slide" id="coords"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ІДЕЯ 03</span></div></div><div class="main">
+  <div class="kicker">// ІДЕЯ 03 · КООРДИНАТИ</div>
+  <h2>Де що на екрані</h2>
+  <div class="split">
+    <div class="visual-card"><img src="img/coords_kid.png" alt="Координати"></div>
+    <div class="coord-list">
+      <div class="coord-row"><span class="coord-key">00</span><span><b>(0, 0)</b> — верхній лівий кут</span></div>
+      <div class="coord-row blue"><span class="coord-key">X</span><span><b>X →</b> росте вправо</span></div>
+      <div class="coord-row red"><span class="coord-key">Y</span><span><b>Y ↓</b> росте вниз</span></div>
     </div>
-  </section>
-
-  <!-- 4 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Архітектура</span><span>Один раз описав — використовуєш усюди</span></div>
-    <h2>Класи й спадкування</h2>
-    <div class="arch">
-      <div>
-        <div class="arch-box sprite">
-          <h3>Sprite — спільне кресло</h3>
-          <p><code>self.image</code> · <code>self.rect = pg.Rect(x, y, w, h)</code></p>
-          <p><code>collide(sprite)</code> → <code>self.rect.colliderect(sprite.rect)</code></p>
-          <p><code>draw(screen)</code> → <code>screen.blit(self.image, (rect.left, rect.top))</code></p>
+  </div>
+  <div class="big-line"><b>Як це уявити:</b> екран — як таблиця: X — стовпці, Y — рядки.</div></div></section>
+<section class="slide visual-slide" id="rect"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ІДЕЯ 04</span></div></div><div class="main">
+  <div class="kicker">// ІДЕЯ 04 · ПРЯМОКУТНИК</div>
+  <h2>Rect — рамка об'єкта</h2>
+  <div class="visual-card wide"><img src="img/rect_kid.png" alt="Rect — рамка"></div>
+  <div class="bottom-row">
+    <div class="infobit analogy"><span class="tag">ФАКТ</span><span>Рамка має межі: <b>left, top, right, bottom</b>.</span></div>
+    <div class="infobit success"><span class="tag">НАВІЩО</span><span>Щоб перевіряти, чи <b>торкнулися</b> два об'єкти.</span></div>
+  </div></div></section>
+<section class="slide visual-slide loop-slide" id="loop"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ІДЕЯ 05</span></div></div><div class="main">
+  <div class="kicker">// ІДЕЯ 05 · ІГРОВИЙ ЦИКЛ</div>
+  <h2>Кадр за кадром — 50 разів на секунду</h2>
+  <div class="loop-row">
+    <div class="loop-step"><span class="loop-num">01</span><b>Події</b><span>pg.event.get()</span></div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step"><span class="loop-num">02</span><b>Рух</b><span>update()</span></div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step"><span class="loop-num">03</span><b>Зіткнення</b><span>collide()</span></div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step"><span class="loop-num">04</span><b>Малювання</b><span>draw()</span></div>
+    <div class="loop-arrow">→</div>
+    <div class="loop-step"><span class="loop-num">05</span><b>Екран</b><span>flip()</span></div>
+  </div>
+  <div class="loop-repeat">Один кадр = 5 кроків. Далі все повторюється. <b>clock.tick(50)</b> тримає 50 кадрів/с.</div>
+  <div class="big-line"><b>Як це уявити:</b> мультфільм — багато швидких кадрів, і все рухається.</div></div></section>
+<section class="slide cover-slide" id="w1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // РАКЕТКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="cover-wrap">
+        <div class="cover-text">
+          <div class="world-badge">СВІТ 01</div>
+          <h1 class="cover-title">РАКЕТКА</h1>
+          <p class="cover-goal">Навчи ракетку рухатися стрілками <kbd>←</kbd> <kbd>→</kbd>.</p>
+          <div class="chips"><span class="chip">7 мікрорівнів</span><span class="chip">60 сек кожен</span><span class="chip">Python · клас Player</span></div>
+          <div class="cover-hint">Далі — <kbd>→</kbd></div>
         </div>
-        <div class="arch-sub">
-          <div class="arch-box player">
-            <h3>Player(Sprite)</h3>
-            <ul><li>3 картинки</li><li><code>update()</code>: <code>keys[pg.K_LEFT]</code></li><li><code>self.dir</code>: left / right / stop</li></ul>
-          </div>
-          <div class="arch-box ball">
-            <h3>Ball(Sprite)</h3>
-            <ul><li><code>SPEED</code>, <code>velocityx</code>, <code>velocityy</code></li><li><code>update()</code>: рух + стіни</li><li><code>change_velocity(player)</code></li></ul>
-          </div>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:.9vw">
-        <div class="arch-box blocks">
-          <h3>blocks = [Sprite, ...] × 15</h3>
-          <p>Кожен блок — звичайний <code>Sprite</code>: йому не треба рухатися. <code>collide()</code> і <code>draw()</code> уже є.</p>
-        </div>
-        <div class="arch-box label">
-          <h3>TextLabel</h3>
-          <p><code>set_text("Score: 300")</code> → <code>draw(screen)</code></p>
-        </div>
-        <div class="arch-box button">
-          <h3>Button + екрани</h3>
-          <p><code>menu()</code> → <code>game()</code> → <code>victory()</code> / <code>gameover()</code> → знову <code>menu()</code>. Перемикач — <code>game_part</code>.</p>
-        </div>
-        <div class="callout"><b>Чому спадкування?</b> <code>collide()</code> і <code>draw()</code> пишемо один раз у <code>Sprite</code>, а <code>Player</code>, <code>Ball</code>, блоки отримують їх без копіювання.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Координати</span><span>Чому мінус — це вгору?</span></div>
-    <h2>Система координат Pygame</h2>
-    <div class="cols" style="grid-template-columns:1.15fr .85fr">
-      <img src="img/coords.png" class="shot" alt="Система координат Pygame">
-      <div style="display:flex;flex-direction:column;gap:.75vw">
-        <div class="card"><h3>Початок — (0, 0) угорі ліворуч</h3><p><b>X →</b> росте вправо &nbsp;·&nbsp; <b>Y ↓</b> росте вниз</p></div>
-        <div class="card"><h3>Rect(x, y, w, h)</h3><p><code>left = x</code> &nbsp; <code>top = y</code><br><code>right = x + w</code> &nbsp; <code>bottom = y + h</code></p></div>
-        <div class="card"><h3>Розміри</h3><p>Ball 25×25 · Platform 100×20<br>Block 60×30 · екран 500×500</p></div>
-        <div class="callout sky"><b>Запам'ятай:</b> <code>velocityy = -4</code> — м'яч летить <b>вгору</b>; <code>+4</code> — <b>вниз</b>.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Ігровий цикл</span><span>50 кадрів щосекунди</span></div>
-    <h2>Ігровий цикл — серце гри</h2>
-    <div class="loop">
-      <div class="box"><b>1. Події</b><span>pg.event.get()</span><small>закрити вікно</small></div><div class="arrow">→</div>
-      <div class="box"><b>2. Оновити</b><span>update()</span><small>м'яч · платформа</small></div><div class="arrow">→</div>
-      <div class="box"><b>3. Зіткнення</b><span>collide()</span><small>платформа · блоки</small></div><div class="arrow">→</div>
-      <div class="box"><b>4. Намалювати</b><span>draw()</span><small>фон → блоки → м'яч → напис → платформа</small></div><div class="arrow">→</div>
-      <div class="box"><b>5. Показати</b><span>display.flip()</span><small>кадр на екран</small></div><div class="arrow">→</div>
-      <div class="box"><b>6. Пауза</b><span>clock.tick(50)</span><small>рівно 50 FPS</small></div>
-    </div>
-    <div class="grid2" style="gap:1.2vw">
-      <div class="code"><span class="c">while running:</span>
-    <span class="c"># 1. події</span>
-    for event in pg.event.get():
-        if event.type == pg.QUIT:
-            running = False
-
-    ball.update(); player.update()      <span class="c"># 2. рух</span>
-    if player.collide(ball): ...        <span class="c"># 3. зіткнення</span>
-
-    screen.blit(image_bg, (0, 0))       <span class="c"># 4. малювання</span>
-    ball.draw(screen); player.draw(screen)
-
-    pg.display.flip()                   <span class="c"># 5. показати</span>
-    clock.tick(50)                      <span class="c"># 6. 50 FPS</span></div>
-      <div style="display:flex;flex-direction:column;gap:.8vw">
-        <div class="card"><h3>Що буде, якщо прибрати…</h3>
-          <p><code>flip()</code> → на екрані нічого не оновлюється.</p>
-          <p><code>tick(50)</code> → гра летить, процесор завантажений на 100%.</p>
-          <p><code>update()</code> → об'єкт стоїть, хоч і намальований.</p>
-          <p><code>draw()</code> → об'єкт існує, але його не видно.</p>
-        </div>
-        <div class="callout"><b>update = рух, draw = фарба.</b> Клас сам нічого не робить, поки не викличеш його метод у циклі.</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Станція 1</span><span>Платформа · клас Player</span></div>
-    <h2>🕹️ Платформа, яка їздить</h2>
-    <div class="cols">
-      <div class="code">class Player(Sprite):
-    def __init__(self, x, y, image_base,
-                 image_right, image_left):
-        self.image_base = image_base
-        self.image_left = image_left
-        self.image_right = image_right
-        self.dir = "stop"
-        super().__init__(x, y, image_base)
-
-    def update(self):
-        keys = pg.key.get_pressed()
-        if keys[pg.K_LEFT]:
-            self.rect.left -= 8
-            self.image = self.image_left
-            self.dir = "left"
-        elif keys[pg.K_RIGHT]:
-            self.rect.left += 8
-            self.image = self.image_right
-            self.dir = "right"
-        else:
-            self.image = self.image_base
-            self.dir = "stop"
-
-<span class="c"># створити об'єкт (до while):</span>
-player = Player(WIDTH//2 - 50, HEIGHT - 60,
+        <div class="cover-visual">
+  <div class="plat-row">
+  <div class="plat-item"><img src="img/platform3.png" alt=""><span class="plat-label">← ВЛІВО</span></div>
+  <div class="plat-item"><img src="img/platform1.png" alt=""><span class="plat-label">СТОЇТЬ</span></div>
+  <div class="plat-item"><img src="img/platform2.png" alt=""><span class="plat-label">ВПРАВО →</span></div>
+</div></div>
+      </div></div></section>
+<section class="slide code-slide" id="w1-keys"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // РАКЕТКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 1.1 · КЛАВІШІ</div><h2>Прочитай клавіші</h2><p class="task">Дізнайся, які клавіші натиснуто зараз.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у класі Player</span></div><pre><code class="py">keys = pg.key.get_pressed()</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Рядок стоїть у <code class="ic">Player.update()</code>.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">keys[pg.K_LEFT]</code> — це перевірка «Чи натиснуто ←?»</span></div></div></div></section>
+<section class="slide code-slide" id="w1-left"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // РАКЕТКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 1.2 · РУХ УЛІВО</div><h2>Крок уліво</h2><p class="task">Натиснули <kbd>←</kbd> — ракетка їде вліво.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Player</span></div><pre><code class="py">if keys[pg.K_LEFT]:
+    self.rect.left -= 8</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Натисни ← — ракетка їде вліво.</span></div><div class="infobit analogy"><span class="tag">ЗАПАМ'ЯТАЙ</span><span>Мінус 8 пікселів = крок уліво.</span></div></div></div></section>
+<section class="slide code-slide" id="w1-right"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // РАКЕТКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 1.3 · РУХ УПРАВО</div><h2>Крок управо</h2><p class="task">Натиснули <kbd>→</kbd> — ракетка їде вправо.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Player</span></div><pre><code class="py">elif keys[pg.K_RIGHT]:
+    self.rect.left += 8</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Тепер ракетка їздить в обидва боки.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">elif</code> = «якщо попередня умова не спрацювала — перевір цю».</span></div></div></div></section>
+<section class="slide code-slide" id="w1-create"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // РАКЕТКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 1.4 · СТВОРЕННЯ</div><h2>Створи ракетку</h2><p class="task">Один об'єкт <b>Player</b> — це твоя ракетка на екрані.</p><div class="codecard small"><div class="codetab"><span>Python</span><span class="where">перед циклом while</span></div><pre><code class="py">player = Player(WIDTH//2 - 50, HEIGHT - 60,
                 image_platform1, image_platform2,
-                image_platform3)
-
-<span class="c"># у цикл: player.update()  і  player.draw(screen)</span></div>
-      <div style="display:flex;flex-direction:column;gap:.8vw">
-        <div class="checkpoint"><span class="ico">☑</span><div><b>Чекпойнт 1:</b> стрілки ← → рухають платформу, картинка змінюється.</div></div>
-        <div class="card"><h3>Чому так працює</h3>
-          <p><code>class Player(Sprite)</code> — бере всі вміння <code>Sprite</code>.</p>
-          <p><code>super().__init__(x, y, image_base)</code> — створює <code>self.image</code> і <code>self.rect</code>.</p>
-          <p><code>keys[pg.K_LEFT]</code> — True, якщо затиснуто ←.</p>
-          <p><code>self.rect.left -= 8</code> — зсув на 8 px вліво.</p>
-          <p><code>elif</code> — вибирає один напрямок, якщо натиснуто дві стрілки.</p>
+                image_platform3)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Ракетка з'явилась унизу екрана.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span>3 картинки: стоїть / вправо / вліво.</span></div></div></div></section>
+<section class="slide code-slide" id="w1-loop"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // РАКЕТКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 1.5 · ЦИКЛ</div><h2>Увімкни ракетку</h2><p class="task">Клас не працює сам — його методи треба кликати щокадру.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у циклі while</span></div><pre><code class="py">player.update()
+player.draw(screen)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Натисни ← → — ракетка їздить.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">update()</code> — рухає, <code class="ic">draw()</code> — малює.</span></div></div></div></section>
+<section class="slide code-slide" id="w1-super"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // РАКЕТКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 1.6 · SUPER</div><h2>Підключи батьківський клас</h2><p class="task">Sprite створює рамку <b>rect</b>. Виклич його конструктор першим рядком.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у класі Player</span></div><pre><code class="py">super().__init__(x, y, image_base)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Ракетка рухається без помилок.</span></div><div class="infobit warn"><span class="tag">ПОМИЛКА</span><span>Без цього рядка: <code class="ic">AttributeError: no attribute &#x27;rect&#x27;</code></span></div></div></div></section>
+<section class="slide code-slide quiz-slide" id="w1-quiz"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // БЛІЦ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="kicker">// БЛІЦ 01 · 60 СЕК</div>
+      <h2>Куди поїде ракетка?</h2>
+      <p class="task">Що зробить ракетка?</p>
+      <div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у класі Player</span></div><pre><code class="py">self.rect.left -= 8</code></pre></div>
+      <div class="quiz-options"><button class="qopt" type="button" data-ok="1" data-msg="Так. Мінус — це вліво."><span class="opt-key">A</span><span>Вліво</span></button><button class="qopt" type="button" data-ok="0" data-msg="Ні. Мінус — це вліво."><span class="opt-key">B</span><span>Вправо</span></button></div>
+      <div class="qfeedback" aria-live="polite">Обери варіант</div></div></section>
+<section class="slide reward" id="w1-done" data-award="1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 01 // ПРОЙДЕНО</span></div></div><div class="main">
+      <div class="reward-wrap">
+        <div class="reward-mark">+1 ★</div>
+        <div class="reward-text">
+          <div class="kicker">// РІВЕНЬ ПРОЙДЕНО</div>
+          <h2 class="reward-title">Світ 1 пройдено</h2>
+          <div class="learned-list"><div class="learned-item"><span class="tick">✓</span><span>Ракетка читає стрілки</span></div><div class="learned-item"><span class="tick">✓</span><span>Ракетка рухається щокадру</span></div><div class="learned-item"><span class="tick">✓</span><span><code class="ic">super()</code> створює рамку</span></div></div>
+          <div class="next-tease">ДАЛІ → Світ 2 · М'яч</div>
         </div>
-        <div class="compare">
-          <div class="yes"><b>Так</b><code>player.update()</code> у циклі<br><code>player.draw(screen)</code> після фону</div>
-          <div class="no"><b>Ні</b>забув <code>super().__init__</code> → <code>AttributeError: no attribute 'rect'</code><br>забув <code>update()</code> → стоїть</div>
+      </div></div></section>
+<section class="slide cover-slide" id="w2"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="cover-wrap">
+        <div class="cover-text">
+          <div class="world-badge">СВІТ 02</div>
+          <h1 class="cover-title">М'ЯЧ</h1>
+          <p class="cover-goal">Навчи м'яч літати й відбиватися від стін.</p>
+          <div class="chips"><span class="chip">9 мікрорівнів</span><span class="chip">60 сек кожен</span><span class="chip">Python · клас Ball</span></div>
+          <div class="cover-hint">Далі — <kbd>→</kbd></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Станція 2</span><span>М'яч · клас Ball</span></div>
-    <h2>⚽ М'яч: політ і стіни</h2>
-    <div class="cols" style="grid-template-columns:1.05fr .95fr">
-      <div class="code">class Ball(Sprite):
-    def __init__(self, x, y, image, velocity):
-        self.base_image = image
-        super().__init__(x, y, image)
-        self.SPEED = velocity
-        self.velocityx = velocity
-        self.velocityy = -velocity
-
-    def update(self):
-        self.rect.left += self.velocityx
-        self.rect.top += self.velocityy
-
-        if self.rect.left &lt; 0:
-            self.velocityx = -self.velocityx
-        if self.rect.right &gt; WIDTH:
-            self.velocityx = -self.velocityx
-
-        if self.rect.top &lt; 0:
-            self.velocityy = self.SPEED
-        if self.rect.bottom &gt; HEIGHT:
-            self.velocityy = -self.SPEED
-
-<span class="c"># ball = Ball(100, HEIGHT//2, image_ball, 4)</span>
-<span class="c"># у цикл: ball.update()  і  ball.draw(screen) після фону</span></div>
-      <div style="display:flex;flex-direction:column;gap:.75vw">
-        <div style="display:flex;gap:1vw;align-items:center">
-          <img src="img/ball.gif" class="shot" style="width:min(17vw,280px);flex:0 0 auto" alt="Анімація руху м'яча">
-          <div style="display:flex;flex-direction:column;gap:.5vw;flex:1">
-            <div class="sign-card" style="border-color:#93c5fd;background:#eff6ff"><h4>Старт: <code>velocityx = +4</code>, <code>velocityy = -4</code></h4><p>Мінус = вгору, плюс = вниз.</p></div>
-            <div class="sign-card" style="border-color:#fca5a5;background:#fff1f2"><h4>Стіни: міняємо знак</h4><p><code>velocityx = -self.velocityx</code></p></div>
-            <div class="sign-card" style="border-color:#86efac;background:#f0fdf4"><h4>Верх / низ: ставимо ±SPEED</h4><p>top &lt; 0 → <code>+SPEED</code> (вниз)<br>bottom &gt; HEIGHT → <code>-SPEED</code> (вгору)</p></div>
-          </div>
+        <div class="cover-visual"><div class="gif-frame"><img src="img/ball.gif" alt="М'яч літає"></div></div>
+      </div></div></section>
+<section class="slide code-slide" id="w2-speed"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.1 · ШВИДКІСТЬ</div><h2>Напрям руху</h2><p class="task">X — убік, Y — вгору/вниз. Мінус — це вгору.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">self.velocityx = velocity
+self.velocityy = -velocity</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>М'яч полетить управо й угору.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">velocity = 4</code> → <code class="ic">velocityx = 4</code>, <code class="ic">velocityy = -4</code>.</span></div></div></div></section>
+<section class="slide code-slide" id="w2-fly"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.2 · ПОЛІТ</div><h2>М'яч летить</h2><p class="task">Кожен кадр додає швидкість до позиції.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">self.rect.left += self.velocityx
+self.rect.top += self.velocityy</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>М'яч рухається по діагоналі.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">rect.left</code> — це X, <code class="ic">rect.top</code> — це Y.</span></div></div></div></section>
+<section class="slide code-slide" id="w2-create"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.3 · СТВОРЕННЯ</div><h2>Створи м'яч</h2><p class="task">Один об'єкт <b>Ball</b>.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">перед циклом while</span></div><pre><code class="py">ball = Ball(100, HEIGHT//2, image_ball, 4)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>М'яч з'явився на екрані.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span>100, 250 — старт; 4 — швидкість.</span></div></div></div></section>
+<section class="slide code-slide" id="w2-loop"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.4 · ЦИКЛ</div><h2>Увімкни м'яч</h2><p class="task">Без цього м'яч стояв би на місці.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у циклі while</span></div><pre><code class="py">ball.update()
+ball.draw(screen)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>М'яч літає щокадру.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">update()</code> — рухає, <code class="ic">draw()</code> — малює.</span></div></div></div></section>
+<section class="slide code-slide" id="w2-left"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.5 · ЛІВА СТІНА</div><h2>Ліва стіна</h2><p class="task">Торкнувся лівого краю — зміни знак X.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">if self.rect.left &lt; 0:
+    self.velocityx = -self.velocityx</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>М'яч відскочив від лівої стіни.</span></div><div class="infobit analogy"><span class="tag">ЗАПАМ'ЯТАЙ</span><span>Мінус перед швидкістю = розворот.</span></div></div></div></section>
+<section class="slide code-slide" id="w2-right"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.6 · ПРАВА СТІНА</div><h2>Права стіна</h2><p class="task">Той самий принцип для правого краю.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">if self.rect.right &gt; WIDTH:
+    self.velocityx = -self.velocityx</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>М'яч не вилітає праворуч.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">rect.right</code> — правий край рамки.</span></div></div></div></section>
+<section class="slide code-slide" id="w2-top"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.7 · ВЕРХНЯ СТІНА</div><h2>Верхня стіна</h2><p class="task">Торкнувся верху — летить униз.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">if self.rect.top &lt; 0:
+    self.velocityy = self.SPEED</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Від верхньої стіни м'яч летить униз.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">top &lt; 0</code> — верхній край вище екрана.</span></div></div></div></section>
+<section class="slide code-slide" id="w2-bottom"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // М'ЯЧ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 2.8 · НИЖНЯ СТІНА</div><h2>Нижня стіна</h2><p class="task">Торкнувся низу — летить угору.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">if self.rect.bottom &gt; HEIGHT:
+    self.velocityy = -self.SPEED</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>М'яч відскочив від нижньої стіни.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">bottom</code> — нижній край рамки.</span></div></div></div></section>
+<section class="slide code-slide quiz-slide" id="w2-quiz"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // БЛІЦ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="kicker">// БЛІЦ 02 · 60 СЕК</div>
+      <h2>Куди полетить м'яч?</h2>
+      <p class="task">Що зробить м'яч?</p>
+      <div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">self.velocityy = -4</code></pre></div>
+      <div class="quiz-options"><button class="qopt" type="button" data-ok="1" data-msg="Так. Мінус — це вгору."><span class="opt-key">A</span><span>Угору</span></button><button class="qopt" type="button" data-ok="0" data-msg="Ні. Мінус — це вгору."><span class="opt-key">B</span><span>Униз</span></button></div>
+      <div class="qfeedback" aria-live="polite">Обери варіант</div></div></section>
+<section class="slide reward" id="w2-done" data-award="1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 02 // ПРОЙДЕНО</span></div></div><div class="main">
+      <div class="reward-wrap">
+        <div class="reward-mark">+1 ★</div>
+        <div class="reward-text">
+          <div class="kicker">// РІВЕНЬ ПРОЙДЕНО</div>
+          <h2 class="reward-title">Світ 2 пройдено</h2>
+          <div class="learned-list"><div class="learned-item"><span class="tick">✓</span><span>М'яч літає щокадру</span></div><div class="learned-item"><span class="tick">✓</span><span>Відбивається від 4 стін</span></div><div class="learned-item"><span class="tick">✓</span><span>Ти розібрався з X і Y</span></div></div>
+          <div class="next-tease">ДАЛІ → Світ 3 · Відбиття</div>
         </div>
-        <div class="checkpoint"><span class="ico">☑</span><div><b>Чекпойнт 2:</b> м'яч літає й відбивається від 4 стін.</div></div>
-        <div class="compare">
-          <div class="yes"><b>Так</b>перевіряємо <code>rect.right &gt; WIDTH</code></div>
-          <div class="no"><b>Ні</b><code>rect.left &gt; WIDTH</code> → м'яч уже вилетів<br>немає <code>ball.update()</code> → стоїть</div>
+      </div></div></section>
+<section class="slide cover-slide" id="w3"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 03 // ВІДБИТТЯ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="cover-wrap">
+        <div class="cover-text">
+          <div class="world-badge">СВІТ 03</div>
+          <h1 class="cover-title">ВІДБИТТЯ</h1>
+          <p class="cover-goal">Навчи ракетку ловити м'яч.</p>
+          <div class="chips"><span class="chip">2 мікрорівні</span><span class="chip">60 сек кожен</span><span class="chip">Python · клас Ball</span></div>
+          <div class="cover-hint">Далі — <kbd>→</kbd></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 9 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Станція 3</span><span>Відбиття від платформи</span></div>
-    <h2>🏓 М'яч відскакує від платформи</h2>
-    <div class="grid2" style="align-items:center">
-      <div>
-        <div class="code big">if player.collide(ball):
-    ball.velocityy = -ball.SPEED</div>
-        <div class="callout green" style="margin-top:1.1vw"><b>collide(sprite)</b> → <code>self.rect.colliderect(sprite.rect)</code> → <b>True</b>, якщо прямокутники перетнулися.</div>
-        <div class="callout sky" style="margin-top:.7vw"><b>-ball.SPEED = -4</b> → м'яч летить <b>вгору</b>.</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:.8vw">
-        <div class="compare">
-          <div class="yes"><b>Так</b><code>ball.velocityy = -ball.SPEED</code><br>м'яч відскакує вгору</div>
-          <div class="no"><b>Ні</b><code>ball.velocityy = ball.SPEED</code><br>м'яч летить вниз крізь платформу</div>
+        <div class="cover-visual"><div class="game-crop"><img src="img/game.png" alt="Гра"></div></div>
+      </div></div></section>
+<section class="slide code-slide" id="w3-code"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 03 // ВІДБИТТЯ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 3.1 · ПІНГ-ПОНГ</div><h2>Ракетка ловить м'яч</h2><p class="task">Рамки торкнулися? Тоді м'яч летить угору.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у циклі while</span></div><pre><code class="py">if player.collide(ball):
+    ball.velocityy = -ball.SPEED</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Підстав ракетку — м'яч відскочив.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">collide()</code> перевіряє, чи торкнулися дві рамки.</span></div></div></div></section>
+<section class="slide code-slide quiz-slide" id="w3-quiz"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 03 // БЛІЦ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="kicker">// БЛІЦ 03 · 60 СЕК</div>
+      <h2>А якщо без мінуса?</h2>
+      <p class="task">Що станеться з м'ячем?</p>
+      <div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у циклі while</span></div><pre><code class="py">ball.velocityy = ball.SPEED</code></pre></div>
+      <div class="quiz-options"><button class="qopt" type="button" data-ok="1" data-msg="Так. Без мінуса м&#x27;яч іде вниз."><span class="opt-key">A</span><span>Полетіть вниз, крізь ракетку</span></button><button class="qopt" type="button" data-ok="0" data-msg="Ні. Без мінуса — униз."><span class="opt-key">B</span><span>Відскочить угору</span></button></div>
+      <div class="qfeedback" aria-live="polite">Обери варіант</div></div></section>
+<section class="slide reward" id="w3-done" data-award="1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 03 // ПРОЙДЕНО</span></div></div><div class="main">
+      <div class="reward-wrap">
+        <div class="reward-mark">+1 ★</div>
+        <div class="reward-text">
+          <div class="kicker">// РІВЕНЬ ПРОЙДЕНО</div>
+          <h2 class="reward-title">Світ 3 пройдено</h2>
+          <div class="learned-list"><div class="learned-item"><span class="tick">✓</span><span>Ракетка відбиває м'яч</span></div><div class="learned-item"><span class="tick">✓</span><span><code class="ic">collide()</code> перевіряє рамки</span></div><div class="learned-item"><span class="tick">✓</span><span>Мінус = угору</span></div></div>
+          <div class="next-tease">ДАЛІ → Світ 4 · Блоки</div>
         </div>
-        <div class="card"><h3>Де це місце в циклі?</h3>
-          <p>Після <code>ball.update()</code> і <code>player.update()</code> — коли об'єкти вже пересунулися на цей кадр.</p>
+      </div></div></section>
+<section class="slide cover-slide" id="w4"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="cover-wrap">
+        <div class="cover-text">
+          <div class="world-badge">СВІТ 04</div>
+          <h1 class="cover-title">БЛОКИ</h1>
+          <p class="cover-goal">15 блоків = 3 ряди × 5. Збивай і рахуй бали.</p>
+          <div class="chips"><span class="chip">9 мікрорівнів</span><span class="chip">60 сек кожен</span><span class="chip">Python · list + Sprite</span></div>
+          <div class="cover-hint">Далі — <kbd>→</kbd></div>
         </div>
-        <div class="checkpoint"><span class="ico">☑</span><div><b>Чекпойнт 3:</b> платформа підставляється — м'яч відскакує; пропустив — летить униз.</div></div>
-        <div class="callout"><b>А що буде, якщо прибрати <code>if player.collide(ball)</code>?</b> М'яч пролетить крізь платформу. Перевір!</div>
-      </div>
+        <div class="cover-visual"><div class="mini-grid"><img src="img/block1.png"><img src="img/block1.png"><img src="img/block1.png"><img src="img/block1.png"><img src="img/block1.png"><img src="img/block2.png"><img src="img/block2.png"><img src="img/block2.png"><img src="img/block2.png"><img src="img/block2.png"><img src="img/block3.png"><img src="img/block3.png"><img src="img/block3.png"><img src="img/block3.png"><img src="img/block3.png"></div></div>
+      </div></div></section>
+<section class="slide visual-slide" id="w4-grid"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+  <div class="kicker">// РІВЕНЬ 4.1 · 15 БЛОКІВ</div>
+  <h2>3 ряди по 5 блоків</h2>
+  <div class="split">
+    <div class="visual-card"><img src="img/grid_kid.png" alt="Сітка блоків 3×5"></div>
+    <div class="coord-list">
+      <div class="coord-row"><span class="coord-key">i</span><span>Номер блоку: від <b>0</b> до <b>14</b></span></div>
+      <div class="coord-row"><span class="coord-key">5</span><span>У кожному ряді — <b>5</b> блоків</span></div>
     </div>
-  </section>
-
-  <!-- 10 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Станція 4</span><span>Блоки й рахунок · MVP</span></div>
-    <h2>🧱 15 блоків і рахунок</h2>
-    <div class="cols" style="grid-template-columns:1.02fr .98fr">
-      <div style="display:flex;flex-direction:column;gap:.8vw">
-        <img src="img/grid.png" class="shot" alt="Сітка блоків 3×5">
-        <div class="callout"><b>row = i // 5</b> (номер рядка) · <b>col = i % 5</b> (номер стовпця)<br><b>x = 50 + col*80</b> · <b>y = 20 + row*40</b></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:.7vw">
-        <div class="code"><span class="c"># 1. створити блоки (до while), 15 = 3 ряди × 5</span>
-blocks = []
-for i in range(15):
-    row = i // 5
-    col = i % 5
-    blocks.append(Sprite(50 + col*80, 20 + row*40,
-        [image_block1, image_block2, image_block3][row]))
-
-<span class="c"># 2. зіткнення (у циклі, після screen.blit(фон))</span>
-for b in blocks:
-    if b.collide(ball):
-        blocks.remove(b)
-        ball.velocityy = ball.SPEED
-        score += 100
-        label.set_text(f"Score: {score}")
-
-<span class="c"># 3. окремий цикл малювання блоків</span>
-for b in blocks:
-    b.draw(screen)
-label.draw(screen)</div>
-        <div class="compare">
-          <div class="yes"><b>Окремо</b>цикл зіткнень і <code>remove</code> → цикл <code>draw</code></div>
-          <div class="no"><b>Разом</b><code>remove</code> під час циклу по списку → пропуск блоків</div>
+  </div>
+  <div class="big-line"><b>Ідея:</b> 15 блоків = 3 ряди × 5 місць.</div></div></section>
+<section class="slide code-slide" id="w4-rowcol"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.2 · РЯД І МІСЦЕ</div><h2>Ряд і місце</h2><p class="task"><code class="ic">i</code> — номер блоку. Знайдемо його ряд і місце.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у циклі створення блоків</span></div><pre><code class="py">row = i // 5
+col = i % 5</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Для <code class="ic">i = 7</code>: row = 1, col = 2.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">//</code> — ціла частина, <code class="ic">%</code> — остача.</span></div></div></div></section>
+<section class="slide code-slide" id="w4-xy"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.3 · КООРДИНАТИ</div><h2>Де стоїть блок</h2><p class="task">Координати лівого верхнього кута блоку.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у циклі створення блоків</span></div><pre><code class="py">x = 50 + col * 80
+y = 20 + row * 40</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Для <code class="ic">i = 7</code>: x = 210, y = 60.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span>80 — ширина блоку + проміжок, 40 — висота + проміжок.</span></div></div></div></section>
+<section class="slide code-slide" id="w4-create"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.4 · СТВОРЕННЯ</div><h2>Створи блок</h2><p class="task">Один <b>Sprite</b> із потрібною картинкою.</p><div class="codecard small"><div class="codetab"><span>Python</span><span class="where">у циклі for i in range(15)</span></div><pre><code class="py">b = Sprite(50 + col * 80, 20 + row * 40,
+           [image_block1, image_block2, image_block3][row])</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Блок з'явився у своєму ряду.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span>Картинка залежить від row: 0, 1 або 2.</span></div></div></div></section>
+<section class="slide code-slide" id="w4-append"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.5 · СПИСОК</div><h2>Додай у список</h2><p class="task">Усі блоки складаємо в список <b>blocks</b>.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у циклі for</span></div><pre><code class="py">blocks.append(b)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Після 15 повторів у списку 15 блоків.</span></div><div class="infobit analogy"><span class="tag">ЯК ЦЕ УЯВИТИ</span><span>Список — як масив, куди додаємо блоки.</span></div></div></div></section>
+<section class="slide code-slide" id="w4-remove"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.6 · ЗНИКНЕННЯ</div><h2>Блок зникає</h2><p class="task">М'яч торкнувся блоку — прибираємо його зі списку.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у циклі while</span></div><pre><code class="py">if b.collide(ball):
+    blocks.remove(b)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Блок зник від удару.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">remove</code> прибирає блок зі списку.</span></div></div></div></section>
+<section class="slide code-slide" id="w4-bounce"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.7 · ВІДСКІК</div><h2>М'яч відскочив</h2><p class="task">У тому самому <b>if</b> м'яч летить униз.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у тому самому if</span></div><pre><code class="py">ball.velocityy = ball.SPEED</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Після удару по блоку м'яч відскакує вниз.</span></div><div class="infobit analogy"><span class="tag">ЗАПАМ'ЯТАЙ</span><span>Плюс = униз.</span></div></div></div></section>
+<section class="slide code-slide" id="w4-score"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.8 · РАХУНОК</div><h2>Рахунок +100</h2><p class="task">Блок зник — додаємо 100 балів і оновлюємо табло.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">коли блок зник</span></div><pre><code class="py">score += 100
+label.set_text(f&quot;Score: {score}&quot;)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>На табло має з'явитися Score: 100.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">set_text</code> оновлює текст на екрані.</span></div></div></div></section>
+<section class="slide code-slide" id="w4-draw"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // БЛОКИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 4.9 · ВІДОБРАЖЕННЯ</div><h2>Малюй блоки</h2><p class="task">Окремий цикл — після перевірки зіткнень.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">окремий цикл у while</span></div><pre><code class="py">for b in blocks:
+    b.draw(screen)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Блоки видно на екрані.</span></div><div class="infobit warn"><span class="tag">ВАЖЛИВО</span><span>Спочатку перевірка й видалення, потім малювання — окремим циклом.</span></div></div></div></section>
+<section class="slide reward" id="w4-done" data-award="1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 04 // УРОК 1</span></div></div><div class="main">
+      <div class="reward-wrap">
+        <div class="reward-mark">+1 ★</div>
+        <div class="reward-text">
+          <div class="kicker">// РІВЕНЬ ПРОЙДЕНО</div>
+          <h2 class="reward-title">Урок 1 пройдено</h2>
+          <div class="learned-list"><div class="learned-item"><span class="tick">✓</span><span>Ракетка, м'яч, блоки — є</span></div><div class="learned-item"><span class="tick">✓</span><span>Блоки зникають, рахунок росте</span></div><div class="learned-item"><span class="tick">✓</span><span>У тебе вже є робоча гра</span></div></div>
+          <div class="next-tease">ДАЛІ → Світ 5 · Фінал гри</div>
         </div>
-        <div class="checkpoint"><span class="ico">☑</span><div><b>Чекпойнт 4 (MVP):</b> блок зникає від удару, <code>Score</code> росте на 100.</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 11 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Станція 5</span><span>Урок 2 · перемога і поразка</span></div>
-    <h2>🏆 Перемога і поразка</h2>
-    <div class="grid2">
-      <div class="card" style="border-color:#6ee7b7;background:#f0fdf4">
-        <h3>🟢 Перемога</h3>
-        <div class="code" style="background:#064e3b">if not len(blocks):
-    game_part = "victory"
-    return</div>
-        <p style="margin-top:.8vw"><b>Блоків не лишилося</b> → список порожній → перемога.</p>
-      </div>
-      <div class="card" style="border-color:#fda4af;background:#fff1f2">
-        <h3>🔴 Поразка</h3>
-        <div class="code" style="background:#881337">if ball.rect.y &gt; player.rect.y:
-    game_part = "gameover"
-    return</div>
-        <p style="margin-top:.8vw"><b>Верх м'яча нижче верху платформи</b> → м'яч пройшов рівень платформи → поразка.</p>
-      </div>
-    </div>
-    <div class="grid2" style="margin-top:1.1vw;gap:1.2vw">
-      <div class="callout amber"><b>Спочатку перевір просто:</b> <code>print("Перемога")</code> / <code>print("Програш")</code> і <code>break</code>. Потім заміни на <code>game_part</code> + <code>return</code>.</div>
-      <div class="callout red"><b>Коли перевірка спрацьовує неправильно?</b> «Перемога» — якщо перевірка стоїть до створення блоків. «Програш» — якщо координати старту переплутані.</div>
-    </div>
-    <div class="checkpoint" style="margin-top:1vw"><span class="ico">☑</span><div><b>Чекпойнт 5:</b> обидві умови спрацьовують (перевірив перемогу й поразку).</div></div>
-  </section>
-
-  <!-- 12 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Станція 6</span><span>Меню · game_part · рестарт</span></div>
-    <h2>🔀 Меню: <code>game_part</code> — перемикач екранів</h2>
-    <div class="state-machine">
-      <div class="state menu"><b>menu()</b><small>кнопка «Почати гру»<br>→ game_part = "game"</small></div>
-      <div class="state game"><b>game()</b><small>платформа · м'яч · блоки<br>рахунок</small></div>
-      <div class="state victory"><b>victory()</b><small>блоки закінчились<br>кнопка «Меню»</small></div>
-      <div class="state gameover"><b>gameover()</b><small>м'яч упав<br>кнопка «Меню»</small></div>
-    </div>
-    <div class="cols" style="grid-template-columns:1.05fr .95fr">
-      <div class="code" style="font-size:clamp(10px,.93vw,17px);line-height:1.32;padding:10px 14px">def menu():
-    global game_part
-    start_button = Button(100, 200, "Почати гру", 300)
-    def on_start():
-        global game_part
-        game_part = "game"
-    start_button.onclick(on_start)
-    while game_part == "menu":
-        <span class="c"># QUIT · update · screen.fill · draw · flip · tick</span>
-
-def game():
-    global game_part
-    <span class="c"># ВАЖЛИВО: ball, player, blocks, score, label — ВСЕРЕДИНІ game()!</span>
-    while True:
-        <span class="c"># події + QUIT · update · collide · draw блоків</span>
-        if not len(blocks):
-            game_part = "victory"
-            return
-        if ball.rect.y &gt; player.rect.y:
-            game_part = "gameover"
-            return
-        <span class="c"># ball.draw · label.draw · player.draw · flip · tick(50)</span>
-
-game_part = "menu"
-clock = pg.time.Clock()
-while True:
-    if game_part == "menu": menu()
-    elif game_part == "game": game()
-    elif game_part == "victory": victory()
-    elif game_part == "gameover": gameover()</div>
-      <div style="display:flex;flex-direction:column;gap:.7vw">
-        <div class="callout"><b>global game_part</b> — без нього функція створить локальну змінну й екран не перемкнеться.</div>
-        <div class="callout amber"><b>return</b> одразу після зміни <code>game_part</code> — інакше гра продовжить малюватися.</div>
-        <div class="callout green"><b>Об'єкти — всередині <code>game()</code></b> → кожен рестарт починає з повними блоками й рахунком 0.</div>
-        <div class="callout red"><b>QUIT у кожному циклі</b> — інакше вікно «не відповідає» при закритті.</div>
-        <div class="checkpoint"><span class="ico">☑</span><div><b>Чекпойнт 6:</b> Меню → Гра → перемога/програш → Меню → знову Гра: блоки на місці, рахунок 0.</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 13 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Станція 7</span><span>Полірування · за доріжками</span></div>
-    <h2>✨ Бонуси: зроби гру своєю</h2>
-    <div class="grid3" style="gap:.9vw">
-      <div class="card"><h3>🌀 Підкрутка</h3><div class="code" style="font-size:clamp(11px,1.02vw,18px)">self.angle += 10
-self.image = pg.transform.rotate(
-    self.base_image, self.angle)
-self.dir = player.dir</div><p class="small">Обертай <code>base_image</code>, а не <code>self.image</code>.</p></div>
-      <div class="card"><h3>⚡ Швидкість від платформи</h3><div class="code" style="font-size:clamp(11px,1.02vw,18px)">if player.dir == "right":
-    self.velocityx += 2
-elif player.dir == "left":
-    self.velocityx -= 2
-<span class="c"># обмеж: -6 ... 6</span></div><p class="small">Інакше м'яч стане некерованим.</p></div>
-      <div class="card"><h3>🧱 Межі платформи</h3><div class="code" style="font-size:clamp(11px,1.02vw,18px)">if self.rect.left &lt; 0:
-    self.rect.left = 0
-if self.rect.right &gt; WIDTH:
-    self.rect.right = WIDTH</div><p class="small">Платформа не виходить за екран.</p></div>
-      <div class="card"><h3>❤️ Життя</h3><p><code>lives = 3</code>; при промаху <code>lives -= 1</code>; якщо 0 → <code>gameover</code>; інакше новий <code>Ball(...)</code> і платформа на місце.</p><p class="small muted">Показуй життя через <code>TextLabel</code>.</p></div>
-      <div class="card"><h3>🛡️ Міцність блоків</h3><p><code>Block(Sprite)</code> з <code>hp</code>: перший удар — міняє картинку/колір, другий — <code>remove</code> і <code>+100</code>.</p><p class="small muted">Верхній ряд — 2 удари.</p></div>
-      <div class="card"><h3>🤝 Tech Lead</h3><p>Допомагай сусіду <b>питаннями</b>: «Де <code>collide</code>? Що робить <code>-SPEED</code>? Що буде, якщо прибрати?»</p><p class="small muted">Не бери клавіатуру іншого.</p></div>
-    </div>
-    <div class="callout green" style="margin-top:1vw"><b>Ліза / Богдан К.:</b> якщо меню ще не готове — меню важливіше за підкрутку! Підкрутка — на ДЗ або потім.</div>
-  </section>
-
-  <!-- 14 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Розуміння</span><span>Прогноз → перевірка → висновок</span></div>
-    <h2>Чому так / чому не так</h2>
-    <div class="grid4">
-      <div class="yes"><b>✅ Так</b><code>player.update()</code> у циклі → платформа рухається.<br><code>player = Player(...)</code> один раз — це створення об'єкта.</div>
-      <div class="no"><b>❌ Ні</b>створив <code>player</code>, але не викликаєш <code>update()</code> → платформа стоїть.</div>
-      <div class="yes"><b>✅ Так</b><code>ball.draw(screen)</code> після <code>screen.blit(image_bg, ...)</code> щокадру.</div>
-      <div class="no"><b>❌ Ні</b><code>ball.draw</code> до циклу → фон перемальовує м'яч → м'яч зникає.</div>
-      <div class="yes"><b>✅ Так</b>відбиття платформи: <code>ball.velocityy = -ball.SPEED</code> → вгору.</div>
-      <div class="no"><b>❌ Ні</b><code>ball.velocityy = ball.SPEED</code> → вниз, крізь платформу.</div>
-      <div class="yes"><b>✅ Так</b><code>super().__init__(x, y, image_base)</code> → <code>self.rect</code> і <code>self.image</code> створені.</div>
-      <div class="no"><b>❌ Ні</b>без <code>super().__init__</code> → <code>AttributeError: no attribute 'rect'</code>.</div>
-      <div class="yes"><b>✅ Так</b><code>if keys[pg.K_LEFT] ... elif keys[pg.K_RIGHT]</code> — один напрямок.</div>
-      <div class="no"><b>❌ Ні</b>два <code>if</code> → при двох стрілках платформа смикається.</div>
-      <div class="yes"><b>✅ Так</b>окремий цикл зіткнень+<code>remove</code>, окремий цикл <code>draw</code>.</div>
-      <div class="no"><b>❌ Ні</b><code>remove</code> і <code>draw</code> в одному циклі → блоки пропускаються.</div>
-      <div class="yes"><b>✅ Так</b><code>score += 100</code> + <code>label.set_text(f"Score: {score}")</code> + <code>label.draw(screen)</code>.</div>
-      <div class="no"><b>❌ Ні</b>тільки <code>score += 100</code> → на екрані досі 0.</div>
-      <div class="yes"><b>✅ Так</b><code>global game_part</code> + <code>return</code> після <code>game_part = "victory"</code>.</div>
-      <div class="no"><b>❌ Ні</b>без <code>global</code> → екран не перемикається; без <code>return</code> → гра йде далі.</div>
-    </div>
-    <div class="footer-note">Питай учня: «Що станеться, якщо…?» — спочатку прогноз, потім перевірка на практиці.</div>
-  </section>
-
-  <!-- 15 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Діагностика</span><span>Що бачу → де шукати</span></div>
-    <h2>Що бачу → де шукати</h2>
-    <table class="table">
-      <tr><td>Платформа стоїть</td><td>немає <code>player.update()</code> у циклі; або об'єкт створено після циклу</td></tr>
-      <tr><td>Платформа невидима</td><td>немає <code>player.draw(screen)</code> після фону</td></tr>
-      <tr><td>М'яч зник / стоїть</td><td><code>ball.draw</code> до циклу / немає <code>ball.update()</code></td></tr>
-      <tr><td>М'яч вилітає за стіну</td><td>перевіряють <code>rect.left</code> замість <code>rect.right</code>; забутий знак <code>-</code></td></tr>
-      <tr><td>М'яч пролітає крізь платформу</td><td>немає <code>player.collide(ball)</code> або стоїть <code>ball.velocityy = ball.SPEED</code> (без мінуса)</td></tr>
-      <tr><td>Блоки не зникають / <code>remove</code> падає</td><td>перевірка після фону; <code>remove</code> у циклі зіткнень, малювання — окремим циклом</td></tr>
-      <tr><td>Рахунок не змінюється</td><td>немає <code>label.set_text(...)</code> або <code>label.draw(screen)</code></td></tr>
-      <tr><td>Гра одразу «Перемога»</td><td>перевірка <code>if not len(blocks)</code> стоїть до створення блоків</td></tr>
-      <tr><td>Меню не перемикається</td><td>немає <code>global game_part</code> або <code>return</code> після зміни стану</td></tr>
-      <tr><td>Рестарт без блоків</td><td>об'єкти створені поза <code>def game()</code>; перенеси всередину</td></tr>
-      <tr><td><code>FileNotFoundError</code></td><td>картинка не завантажена в проєкт або інша назва / регістр</td></tr>
-      <tr><td>Вікно не закривається</td><td>у якомусь <code>while</code> немає обробки <code>QUIT</code></td></tr>
-    </table>
-  </section>
-
-  <!-- 16 -->
-  <section class="slide">
-    <div class="topbar"><span class="pill">Фініш</span><span>Гра, якою можна пишатися</span></div>
-    <h2>Фініш: що в тебе вже є</h2>
-    <div class="cols" style="grid-template-columns:1.05fr .95fr">
-      <div class="card">
-        <div class="steps">
-          <div class="step done"><span class="num">✓</span><span class="txt">Платформа їздить стрілками</span><span class="tag">Player</span></div>
-          <div class="step done"><span class="num">✓</span><span class="txt">М'яч літає й відбивається від стін</span><span class="tag">Ball</span></div>
-          <div class="step done"><span class="num">✓</span><span class="txt">Відбиття від платформи</span><span class="tag">collide</span></div>
-          <div class="step done"><span class="num">✓</span><span class="txt">Блоки зникають, рахунок росте</span><span class="tag">blocks · score</span></div>
-          <div class="step"><span class="num">5</span><span class="txt">Перемога і поразка</span><span class="tag">умови</span></div>
-          <div class="step"><span class="num">6</span><span class="txt">Меню + рестарт гри</span><span class="tag">game_part</span></div>
-          <div class="step"><span class="num">★</span><span class="txt">Бонус: підкрутка · життя · міцність</span><span class="tag">виклик</span></div>
+      </div></div></section>
+<section class="slide cover-slide" id="w5"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 05 // ФІНАЛ ГРИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="cover-wrap">
+        <div class="cover-text">
+          <div class="world-badge">СВІТ 05</div>
+          <h1 class="cover-title">ФІНАЛ ГРИ</h1>
+          <p class="cover-goal">Навчи гру розуміти, коли ти виграв або програв.</p>
+          <div class="chips"><span class="chip">2 мікрорівні</span><span class="chip">60 сек кожен</span><span class="chip">Python · умови</span></div>
+          <div class="cover-hint">Далі — <kbd>→</kbd></div>
         </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:.8vw">
-        <div class="card">
-          <h3>Рефлексія — 3 питання</h3>
-          <p>1. Що було найскладнішим?</p>
-          <p>2. Який момент — найприємнішим?</p>
-          <p>3. Що б ти додав(ла) у гру, якби був ще один урок?</p>
+        <div class="cover-visual"><div class="winlose-art"><div class="wl win">WIN</div><div class="wl lose">LOSE</div></div></div>
+      </div></div></section>
+<section class="slide code-slide" id="w5-win"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 05 // ПЕРЕМОГА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 5.1 · ПЕРЕМОГА</div><h2>Перемога</h2><p class="task">Усі блоки збито — список <b>blocks</b> порожній.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у грі, після зіткнень</span></div><pre><code class="py">if not len(blocks):
+    game_part = &quot;victory&quot;</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Збий останній блок — Перемога.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">len(blocks) == 0</code> — у списку немає жодного блоку.</span></div></div></div></section>
+<section class="slide code-slide" id="w5-lose"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 05 // ПОРАЗКА</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 5.2 · ПОРАЗКА</div><h2>Поразка</h2><p class="task">М'яч опустився нижче верхнього краю ракетки.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у грі, після зіткнень</span></div><pre><code class="py">if ball.rect.y &gt; player.rect.y:
+    game_part = &quot;gameover&quot;</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Пропустив м'яч — Поразка.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span><code class="ic">&gt;</code> — більше, тобто нижче (Y росте вниз).</span></div></div></div></section>
+<section class="slide reward" id="w5-done" data-award="1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 05 // ПРОЙДЕНО</span></div></div><div class="main">
+      <div class="reward-wrap">
+        <div class="reward-mark">+1 ★</div>
+        <div class="reward-text">
+          <div class="kicker">// РІВЕНЬ ПРОЙДЕНО</div>
+          <h2 class="reward-title">Світ 5 пройдено</h2>
+          <div class="learned-list"><div class="learned-item"><span class="tick">✓</span><span>Перемога: блоків 0</span></div><div class="learned-item"><span class="tick">✓</span><span>Поразка: м'яч нижче ракетки</span></div><div class="learned-item"><span class="tick">✓</span><span>Гра знає, коли кінець</span></div></div>
+          <div class="next-tease">ДАЛІ → Світ 6 · Меню</div>
         </div>
-        <div class="card" style="background:#eef2ff;border-color:#c7d2fe">
-          <h3>Домашнє завдання</h3>
-          <p>· Довести код у 16424 / 16905 до робочої гри й зберегти.</p>
-          <p>· Теоретичні задачі уроку 5098 / 5099.</p>
-          <p>· Практика <b>16907 «Стрибок та сальто»</b>; бонус <b>16906 «Рух за маршрутом»</b>.</p>
+      </div></div></section>
+<section class="slide cover-slide" id="w6"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="cover-wrap">
+        <div class="cover-text">
+          <div class="world-badge">СВІТ 06</div>
+          <h1 class="cover-title">МЕНЮ</h1>
+          <p class="cover-goal">Зроби екрани: Меню → Гра → Фінал → Меню.</p>
+          <div class="chips"><span class="chip">7 мікрорівнів</span><span class="chip">60 сек кожен</span><span class="chip">Python · функції</span></div>
+          <div class="cover-hint">Далі — <kbd>→</kbd></div>
         </div>
-        <div class="callout green"><b>Далі — модуль 7:</b> власний проєкт на базі шаблону. Твоя гра Arkanoid — уже готовий фундамент!</div>
-      </div>
+        <div class="cover-visual"><div class="screen-row"><span class="screen-chip">МЕНЮ</span><span>→</span><span class="screen-chip">ГРА</span><span>→</span><span class="screen-chip">WIN / LOSE</span></div></div>
+      </div></div></section>
+<section class="slide code-slide" id="w6-switch"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 6.1 · ПЕРЕМИКАЧ</div><h2>Перемикач екранів</h2><p class="task"><code class="ic">game_part</code> показує, який екран зараз активний.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">спочатку</span></div><pre><code class="py">game_part = &quot;menu&quot;</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Гра починається з меню.</span></div><div class="infobit analogy"><span class="tag">ЯК ЦЕ УЯВИТИ</span><span>Як перемикач каналів: який активний — той і показуємо.</span></div></div></div></section>
+<section class="slide code-slide" id="w6-start"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 6.2 · СТАРТ</div><h2>Кнопка «Почати»</h2><p class="task">Натиснули кнопку — перемикач перемкнувся на гру.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у on_start()</span></div><pre><code class="py">game_part = &quot;game&quot;</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Натиснув «Почати гру» — почалася гра.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span>У <code class="ic">menu()</code> є кнопка <code class="ic">start_button</code>.</span></div></div></div></section>
+<section class="slide code-slide" id="w6-loop"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 6.3 · ГОЛОВНИЙ ЦИКЛ</div><h2>Який екран показати?</h2><p class="task">Головний цикл дивиться на перемикач і запускає потрібну функцію.</p><div class="codecard "><div class="codetab"><span>Python</span><span class="where">у while True внизу</span></div><pre><code class="py">if game_part == &quot;menu&quot;:
+    menu()</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Меню відкривається.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span>Далі так само: <code class="ic">game()</code>, <code class="ic">victory()</code>, <code class="ic">gameover()</code>.</span></div></div></div></section>
+<section class="slide code-slide" id="w6-global"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 6.4 · GLOBAL</div><h2>Доступ до перемикача</h2><p class="task">Функції потрібен дозвіл змінити <b>game_part</b>.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">перший рядок функції</span></div><pre><code class="py">global game_part</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Кнопка перемикає екран.</span></div><div class="infobit warn"><span class="tag">ПОМИЛКА</span><span>Без <code class="ic">global</code> функція створює власну локальну змінну.</span></div></div></div></section>
+<section class="slide code-slide" id="w6-return"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 6.5 · RETURN</div><h2>Вийти з функції</h2><p class="task">Перемкнули екран — одразу вийди з функції.</p><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">після game_part = ...</span></div><pre><code class="py">return</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Після перемоги гра не продовжує малюватися.</span></div><div class="infobit analogy"><span class="tag">ЯК ЦЕ УЯВИТИ</span><span>«Стоп, цей екран завершено».</span></div></div></div></section>
+<section class="slide code-slide" id="w6-newgame"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main"><div class="kicker">// РІВЕНЬ 6.6 · РЕСТАРТ</div><h2>Нова гра — нові об'єкти</h2><p class="task">Усі герої створюються всередині <b>game()</b>.</p><div class="codecard small"><div class="codetab"><span>Python</span><span class="where">усередині game()</span></div><pre><code class="py">def game():
+    ball = Ball(100, HEIGHT//2, image_ball, 4)</code></pre></div><div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Після «Меню» → «Гра» блоки знову на місці.</span></div><div class="infobit analogy"><span class="tag">ФАКТ</span><span>Тоді рестарт починає гру з нуля, а не зі старих блоків.</span></div></div></div></section>
+<section class="slide visual-slide flow-slide" id="w6-check"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // МЕНЮ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+  <div class="kicker">// РІВЕНЬ 6.7 · ПЕРЕВІРКА</div>
+  <h2>Меню → Гра → Меню</h2>
+  <div class="flow-row">
+    <div class="flow-card"><span class="flow-num">01</span><b>МЕНЮ</b><span>«Почати гру»</span></div><div class="flow-arrow">→</div>
+    <div class="flow-card"><span class="flow-num">02</span><b>ГРА</b><span>блоки на місці</span></div><div class="flow-arrow">→</div>
+    <div class="flow-card"><span class="flow-num">03</span><b>WIN / LOSE</b><span>екран результату</span></div><div class="flow-arrow">→</div>
+    <div class="flow-card"><span class="flow-num">04</span><b>МЕНЮ</b><span>знову «Почати»</span></div>
+  </div>
+  <div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Блоки повернулися, рахунок 0 — рестарт працює.</span></div></div></div></section>
+<section class="slide reward" id="w6-done" data-award="1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 06 // ПРОЙДЕНО</span></div></div><div class="main">
+      <div class="reward-wrap">
+        <div class="reward-mark">+1 ★</div>
+        <div class="reward-text">
+          <div class="kicker">// РІВЕНЬ ПРОЙДЕНО</div>
+          <h2 class="reward-title">Світ 6 пройдено</h2>
+          <div class="learned-list"><div class="learned-item"><span class="tick">✓</span><span>Екрани перемикаються</span></div><div class="learned-item"><span class="tick">✓</span><span>Кнопки працюють</span></div><div class="learned-item"><span class="tick">✓</span><span>Рестарт починає нову гру</span></div></div>
+          <div class="next-tease">ДАЛІ → Світ 7 · Бонуси</div>
+        </div>
+      </div></div></section>
+<section class="slide cover-slide" id="w7"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 07 // БОНУСИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+      <div class="cover-wrap">
+        <div class="cover-text">
+          <div class="world-badge">СВІТ 07</div>
+          <h1 class="cover-title">БОНУСИ</h1>
+          <p class="cover-goal">Додай фішки й зроби гру своєю.</p>
+          <div class="chips"><span class="chip">2 мікрорівні</span><span class="chip">60 сек кожен</span><span class="chip">За бажанням</span></div>
+          <div class="cover-hint">Далі — <kbd>→</kbd></div>
+        </div>
+        <div class="cover-visual"><div class="bonus-grid"><span>SPIN</span><span>SPEED</span><span>LIVES</span><span>HP</span></div></div>
+      </div></div></section>
+<section class="slide code-slide duo-slide" id="w7-move"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 07 // БОНУСИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+  <div class="kicker">// РІВЕНЬ 7.1 · РУХ І ШВИДКІСТЬ</div>
+  <h2>Обери фішку</h2>
+  <p class="task">Підкрутка м'яча або швидкість від ракетки — що додаси?</p>
+  <div class="duo">
+    <div class="duo-card"><div class="duo-title">SPIN <span>підкрутка</span></div><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у класі Ball</span></div><pre><code class="py">self.angle += 10</code></pre></div><p>М'яч крутиться, коли ракетка їде.</p></div>
+    <div class="duo-card"><div class="duo-title">SPEED <span>швидкість</span></div><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у change_velocity</span></div><pre><code class="py">self.velocityx += 2</code></pre></div><p>Удар рухомою ракеткою — м'яч швидший.</p></div>
+  </div>
+  <div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Обери одну фішку й покажи вчителю.</span></div><div class="infobit warn"><span class="tag">ЛІМІТ</span><span>Обмеж швидкість: від -6 до 6.</span></div></div></div></section>
+<section class="slide code-slide duo-slide" id="w7-life"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 07 // БОНУСИ</span><span class="timer" data-sec="60" title="Таймер рівня · натисни, щоб пауза">01:00</span></div></div><div class="main">
+  <div class="kicker">// РІВЕНЬ 7.2 · ЖИТТЯ І МІЦНІСТЬ</div>
+  <h2>Ще дві фішки</h2>
+  <p class="task">Ускладнюй гру — але не ламай те, що вже працює.</p>
+  <div class="duo">
+    <div class="duo-card"><div class="duo-title">LIVES <span>життя</span></div><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">коли м&#x27;яч упав</span></div><pre><code class="py">lives -= 1</code></pre></div><p>3 спроби замість однієї.</p></div>
+    <div class="duo-card"><div class="duo-title">HP <span>міцність</span></div><div class="codecard hero"><div class="codetab"><span>Python</span><span class="where">у класі Block</span></div><pre><code class="py">self.hp -= 1</code></pre></div><p>Деякі блоки треба вдарити двічі.</p></div>
+  </div>
+  <div class="bottom-row"><div class="checkline"><span class="tag">CHECK</span><span>Гра стала цікавішою.</span></div></div></div></section>
+<section class="slide reward" id="w7-done" data-award="1"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">СВІТ 07 // ПРОЙДЕНО</span></div></div><div class="main">
+      <div class="reward-wrap">
+        <div class="reward-mark">+1 ★</div>
+        <div class="reward-text">
+          <div class="kicker">// РІВЕНЬ ПРОЙДЕНО</div>
+          <h2 class="reward-title">Усі 7 світів пройдено</h2>
+          <div class="learned-list"><div class="learned-item"><span class="tick">✓</span><span>Ти додав фішки</span></div><div class="learned-item"><span class="tick">✓</span><span>Гра стала твоєю</span></div><div class="learned-item"><span class="tick">✓</span><span>7 світів — готово</span></div></div>
+          <div class="next-tease">ДАЛІ → Фініш: покажи гру</div>
+        </div>
+      </div></div></section>
+<section class="slide visual-slide" id="finish"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ФІНІШ</span></div></div><div class="main">
+  <div class="kicker">// ФІНІШ</div>
+  <h2>Гра готова</h2>
+  <div class="split">
+    <div class="checks">
+      <div class="check-pill">Ракетка їздить стрілками</div>
+      <div class="check-pill">М'яч літає й відбивається</div>
+      <div class="check-pill">Блоки зникають, рахунок росте</div>
+      <div class="check-pill">Є перемога і поразка</div>
+      <div class="check-pill">Є меню і рестарт</div>
+      <div class="check-pill bonus">Бонуси — якщо встиг</div>
     </div>
-  </section>
-
+    <div class="visual-card"><img src="img/game.png" alt="Готова гра Arkanoid"></div>
+  </div>
+  <div class="big-line">Покажи гру вчителю й сусіду — це вже твій проєкт.</div></div></section>
+<section class="slide visual-slide" id="reflect"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">РЕФЛЕКСІЯ</span></div></div><div class="main">
+  <div class="kicker">// РЕФЛЕКСІЯ</div>
+  <h2>3 питання</h2>
+  <div class="reflect-grid">
+    <div class="reflect-card"><div class="reflect-num">01</div><h3>Що було найскладніше?</h3></div>
+    <div class="reflect-card"><div class="reflect-num">02</div><h3>Що сподобалось найбільше?</h3></div>
+    <div class="reflect-card"><div class="reflect-num">03</div><h3>Що додаси у гру?</h3></div>
+  </div></div></section>
+<section class="slide visual-slide" id="home"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ДОДОМУ</span></div></div><div class="main">
+  <div class="kicker">// ДОДОМУ</div>
+  <h2>Після уроку</h2>
+  <div class="home-grid">
+    <div class="home-card"><div class="home-num">01</div><h3>Дограй гру</h3><p>Доведи свій Arkanoid до кінця.</p></div>
+    <div class="home-card"><div class="home-num">02</div><h3>Збережи код</h3><p>Натисни «Зберегти» у задачі на платформі.</p></div>
+    <div class="home-card"><div class="home-num">03</div><h3>Хочеш більше?</h3><p>Задача «Стрибок та сальто» — для тих, кому мало.</p></div>
+  </div>
+  <div class="big-line">Далі — <b>Модуль 7</b>: власний проєкт на базі шаблону.</div></div></section>
+<section class="slide end-slide" id="end"><div class="topbar"><span class="brand">ARKANOID <span class="brand-sub">// МІСІЯ</span></span><div class="topright"><span class="stage-tag">ФІНІШ</span></div></div><div class="main">
+  <div class="end-wrap">
+    <div class="kicker">// МІСІЮ ВИКОНАНО</div>
+    <h1 class="end-title">Ти зробив<br><span class="accent">свою гру.</span></h1>
+    <div class="end-stats"><span class="chip">7 світів</span><span class="chip">38 мікрорівнів</span><span class="chip">1 проєкт</span></div>
+    <p class="lead">Далі — Модуль 7: власний проєкт на базі шаблону.</p>
+  </div></div></section>
 </div>
-
+<div id="toast">+1 ★</div>
 <div class="nav">
   <button id="prev" title="Назад (←)">‹</button>
-  <span id="counter">1 / 16</span>
+  <span id="counter">1 / 64</span>
   <button id="next" title="Вперед (→)">›</button>
-  <button id="fs" title="На весь екран (F)">⛶</button>
-  <span class="hint">← → · клік · F</span>
+  <button id="mapbtn" title="Карта місії (M)">КАРТА</button>
+  <span id="stars">★ 0</span>
+  <button id="fs" title="На весь екран (F)">F</button>
+  <span class="hint">← → · M · F</span>
 </div>
-
 <script>
 (function(){
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var idMap = {};
+  slides.forEach(function(s,i){ idMap[s.id] = i; });
   var cur = 0;
   var counter = document.getElementById('counter');
   var bar = document.getElementById('bar');
-  function show(i){
-    cur = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach(function(s, k){ s.classList.toggle('active', k === cur); });
-    counter.textContent = (cur + 1) + ' / ' + slides.length;
-    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
-    if (history.replaceState) history.replaceState(null, '', '#' + (cur + 1));
+  var starsEl = document.getElementById('stars');
+  var toast = document.getElementById('toast');
+  var stars = 0;
+  try { stars = parseInt(localStorage.getItem('arkanoid_kid_stars') || '0', 10) || 0; } catch(e){}
+  var awarded = {};
+  try { awarded = JSON.parse(localStorage.getItem('arkanoid_kid_awarded') || '{}') || {}; } catch(e){ awarded = {}; }
+  function save(){
+    try { localStorage.setItem('arkanoid_kid_stars', String(stars)); localStorage.setItem('arkanoid_kid_awarded', JSON.stringify(awarded)); } catch(e){}
+  }
+  function renderStars(){ starsEl.textContent = '★ ' + stars; }
+  renderStars();
+  function showToast(text){
+    toast.textContent = text; toast.classList.add('show');
+    clearTimeout(showToast._t); showToast._t = setTimeout(function(){ toast.classList.remove('show'); }, 1500);
+  }
+  function addStar(key, label){
+    if (key && awarded[key]) return;
+    if (key) awarded[key] = true;
+    stars++; renderStars(); save(); showToast(label || '+1 ★');
+    burstConfetti(16);
+  }
+  function burstConfetti(n){
+    var layer = document.createElement('div'); layer.className = 'confetti';
+    var colors = ['#f472b6','#fde047','#67e8f9','#86efac','#c4b5fd','#fdba74'];
+    for (var i=0;i<n;i++){
+      var s = document.createElement('span');
+      s.style.left = (Math.random()*100) + 'vw';
+      s.style.background = colors[Math.floor(Math.random()*colors.length)];
+      s.style.animationDuration = (1.3 + Math.random()*1.1) + 's';
+      s.style.animationDelay = (Math.random()*.3) + 's';
+      s.style.width = (6 + Math.random()*7) + 'px';
+      s.style.height = (9 + Math.random()*10) + 'px';
+      layer.appendChild(s);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function(){ layer.remove(); }, 3000);
+  }
+
+  // syntax highlighting
+  function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  var KW = new Set(['if','elif','else','for','while','in','def','class','return','import','as','from','not','and','or','True','False','None','global','break','continue','pass','try','except','raise','lambda','with','is']);
+  var BUILT = new Set(['self','super','print','len','range','int','str','float','bool','list','dict','tuple','set','pg','pygame']);
+  function highlightPython(src){
+    var re = /(#[^\n]*)|([fFrRbBuU]{0,2}"(?:\\.|[^"\\])*"|[fFrRbBuU]{0,2}'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+)|([^\sA-Za-z_0-9]+)/g;
+    var out = '', m;
+    while ((m = re.exec(src))) {
+      if (m[1]) out += '<span class="t-c">' + escHtml(m[1]) + '</span>';
+      else if (m[2]) out += '<span class="t-s">' + escHtml(m[2]) + '</span>';
+      else if (m[3]) out += '<span class="t-n">' + escHtml(m[3]) + '</span>';
+      else if (m[4]) {
+        var w = m[4], cls = '';
+        if (KW.has(w)) cls = 't-k';
+        else if (BUILT.has(w)) cls = 't-b';
+        else if (src[re.lastIndex] === '(') cls = 't-f';
+        out += cls ? '<span class="' + cls + '">' + escHtml(w) + '</span>' : escHtml(w);
+      } else if (m[5]) out += m[5];
+      else out += '<span class="t-o">' + escHtml(m[6]) + '</span>';
+    }
+    return out;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('code.py'), function(codeEl){
+    codeEl.innerHTML = highlightPython(codeEl.textContent);
+  });
+
+  // timer
+  var timerInt = null;
+  function fmt(s){ var m = Math.floor(s/60), r = s%60; return (m<10?'0':'') + m + ':' + (r<10?'0':'') + r; }
+  function startTimerFor(slide){
+    clearInterval(timerInt);
+    var el = slide.querySelector('.timer');
+    if (!el) return;
+    var sec = parseInt(el.getAttribute('data-sec') || '60', 10);
+    var paused = false, left = sec;
+    el.classList.remove('timeup','paused');
+    el.textContent = fmt(left);
+    el.onclick = function(ev){
+      ev.stopPropagation();
+      if (left <= 0) return;
+      paused = !paused;
+      el.classList.toggle('paused', paused);
+      el.textContent = fmt(left) + (paused ? ' ||' : '');
+    };
+    timerInt = setInterval(function(){
+      if (paused) return;
+      left--;
+      if (left <= 0) {
+        left = 0; clearInterval(timerInt);
+        el.classList.add('timeup'); el.textContent = 'ЧАС';
+      } else {
+        el.textContent = fmt(left) + (paused ? ' ||' : '');
+      }
+    }, 1000);
+  }
+
+  function show(i, opts){
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    cur = i;
+    slides.forEach(function(s, k){ s.classList.toggle('active', k === i); });
+    var s = slides[i];
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    if (history.replaceState) history.replaceState(null, '', '#' + s.id);
+    startTimerFor(s);
+    if (s.hasAttribute('data-award') && !awarded['slide:' + s.id]) {
+      awarded['slide:' + s.id] = true;
+      stars++; renderStars(); save();
+      showToast('РІВЕНЬ ПРОЙДЕНО · +1 ★');
+      burstConfetti(22);
+    }
+    s.scrollTop = 0;
   }
   function next(){ if (cur < slides.length - 1) show(cur + 1); }
   function prev(){ if (cur > 0) show(cur - 1); }
-  document.getElementById('next').addEventListener('click', function(e){ e.stopPropagation(); next(); });
-  document.getElementById('prev').addEventListener('click', function(e){ e.stopPropagation(); prev(); });
-  document.getElementById('fs').addEventListener('click', function(e){ e.stopPropagation(); toggleFs(); });
   function toggleFs(){
-    if (!document.fullscreenElement) {
-      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
-    } else if (document.exitFullscreen) {
-      document.exitFullscreen();
-    }
+    if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+    else if (document.exitFullscreen) document.exitFullscreen();
   }
+  document.getElementById('prev').addEventListener('click', function(e){ e.stopPropagation(); prev(); });
+  document.getElementById('next').addEventListener('click', function(e){ e.stopPropagation(); next(); });
+  document.getElementById('fs').addEventListener('click', function(e){ e.stopPropagation(); toggleFs(); });
+  document.getElementById('mapbtn').addEventListener('click', function(e){ e.stopPropagation(); show(idMap['map']); });
+
   document.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) || '';
+    if ((e.key === ' ' || e.key === 'Enter') && /BUTTON|SUMMARY|A/.test(tag)) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
     else if (e.key === 'Home') { e.preventDefault(); show(0); }
     else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
     else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { e.preventDefault(); toggleFs(); }
+    else if (e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь') { e.preventDefault(); show(idMap['map']); }
   });
+
   document.addEventListener('click', function(e){
-    if (e.target.closest('.nav')) return;
-    if (e.target.closest('a')) return;
+    var opt = e.target.closest ? e.target.closest('.qopt') : null;
+    if (opt) {
+      e.stopPropagation();
+      var wrap = opt.closest('.quiz-slide');
+      var fb = wrap.querySelector('.qfeedback');
+      if (opt.dataset.ok === '1') {
+        opt.classList.add('correct');
+        Array.prototype.forEach.call(wrap.querySelectorAll('.qopt'), function(b){ if (b !== opt) b.disabled = true; });
+        fb.textContent = '✓ ' + (opt.dataset.msg || 'Правильно.');
+        fb.className = 'qfeedback good';
+        addStar('quiz:' + wrap.id, 'ПРАВИЛЬНО · +1 ★');
+      } else {
+        opt.classList.remove('wrong'); void opt.offsetWidth; opt.classList.add('wrong');
+        fb.textContent = '× ' + (opt.dataset.msg || 'Спробуй ще.');
+        fb.className = 'qfeedback bad';
+      }
+      return;
+    }
+    var goto = e.target.closest ? e.target.closest('[data-goto]') : null;
+    if (goto) {
+      e.stopPropagation();
+      var idx = idMap[goto.getAttribute('data-goto')];
+      if (typeof idx === 'number') show(idx);
+      return;
+    }
+    if (e.target.closest && e.target.closest('button, a, summary, .timer')) return;
     if (e.clientX > window.innerWidth / 2) next(); else prev();
   });
-  var h = parseInt((location.hash || '').replace('#', ''), 10);
-  if (h >= 1 && h <= slides.length) show(h - 1); else show(0);
+
+  window.addEventListener('hashchange', function(){
+    var hh = (location.hash || '').replace('#','');
+    if (hh && typeof idMap[hh] === 'number' && idMap[hh] !== cur) show(idMap[hh]);
+  });
+  var h = (location.hash || '').replace('#','');
+  if (h && typeof idMap[h] === 'number') show(idMap[h]);
+  else show(0);
 })();
 </script>
 </body>
